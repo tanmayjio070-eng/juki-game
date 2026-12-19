@@ -1,0 +1,5121 @@
+<!doctype html>
+<html lang="bn"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2b060d">
+<title>JUKI Card Game · Royal Crimson Edition</title>
+<style>
+:root{
+  --felt:#6b0f1a;
+  --dark:#240409;
+  --gold:#f7d774;
+  --gold-bright:#ffe89e;
+  --juki:#ff8f00;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  background:radial-gradient(ellipse at center, #5e0b16 0%, #2d040a 65%, #160104 100%);
+  color:#fff;
+  font-family:system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+  user-select:none;
+}
+
+#game-wrapper{
+  width:100vw;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+
+@media (orientation: portrait) {
+  #game-wrapper{
+    width:100vh;
+    height:100vw;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%) rotate(90deg);
+    transform-origin:center center;
+  }
+}
+
+/* ================= SPLASH SCREEN (29 Card Style) ================= */
+.splash-screen{
+  position:absolute;
+  inset:0;
+  z-index:100;
+  background:
+    radial-gradient(circle at 50% 42%, #8c1122 0%, #4b0610 58%, #1e0105 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:opacity 0.5s ease, visibility 0.5s ease;
+}
+.splash-screen.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.splash-pattern{
+  position:absolute;
+  inset:0;
+  opacity:0.09;
+  background-image:radial-gradient(#ffd54f 1.5px, transparent 1.5px);
+  background-size:26px 26px;
+  pointer-events:none;
+}
+.splash-cards-fan{
+  position:relative;
+  width:126px;
+  height:92px;
+  margin-bottom:4px;
+  animation:splashFloat 2.2s ease-in-out infinite alternate;
+}
+.sp-card{
+  position:absolute;
+  width:56px;
+  height:78px;
+  background:linear-gradient(180deg, #ffffff, #f3ede0);
+  border-radius:8px;
+  border:2px solid #f7d774;
+  box-shadow:0 8px 18px rgba(0,0,0,0.65);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:4px 6px;
+  font-weight:900;
+  font-size:15px;
+}
+.sp-card.left{
+  left:10px;
+  top:8px;
+  color:#141414;
+  transform:rotate(-13deg);
+}
+.sp-card.right{
+  right:10px;
+  top:4px;
+  color:#c62828;
+  transform:rotate(11deg);
+}
+.sp-card .sp-mid{
+  font-size:24px;
+  text-align:center;
+  line-height:1;
+}
+.splash-title{
+  font-size:38px;
+  font-weight:950;
+  letter-spacing:3px;
+  background:linear-gradient(180deg, #fff6cc 0%, #f7d774 45%, #d48c1c 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.85));
+  margin:0;
+  line-height:1.05;
+  text-align:center;
+}
+.splash-sub{
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:4px;
+  color:#ffe89e;
+  margin-top:2px;
+  text-transform:uppercase;
+}
+.splash-suits{
+  margin-top:12px;
+  font-size:18px;
+  letter-spacing:10px;
+  color:rgba(247,215,116,0.65);
+}
+.splash-loader{
+  margin-top:14px;
+  width:180px;
+  height:6px;
+  background:rgba(0,0,0,0.45);
+  border-radius:999px;
+  border:1px solid rgba(247,215,116,0.4);
+  overflow:hidden;
+}
+.splash-loader-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, #ff8f00, #ffe57f);
+  animation:loadBar 2.1s ease-out forwards;
+}
+@keyframes loadBar{0%{width:0%}100%{width:100%}}
+@keyframes splashFloat{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+
+/* ================= HOME LOBBY SCREEN (29 Card Style) ================= */
+.lobby-screen{
+  position:absolute;
+  inset:0;
+  z-index:80;
+  background:
+    radial-gradient(ellipse at center, #78101e 0%, #3d050d 62%, #190104 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:8px 14px 10px;
+  overflow:hidden;
+}
+.lobby-screen.hidden{display:none!important}
+
+.lobby-topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:2;
+}
+.lobby-brand{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.lobby-brand-badge{
+  background:linear-gradient(180deg, #ffe57f, #d9931e);
+  color:#2b060d;
+  font-weight:950;
+  font-size:15px;
+  padding:3px 10px;
+  border-radius:8px;
+  letter-spacing:1.5px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.5);
+}
+.lobby-top-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.coin-pill-bar{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(18,2,4,0.85);
+  border:1.5px solid var(--gold);
+  border-radius:999px;
+  padding:3px 5px 3px 10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.6);
+}
+.coin-pill-bar .c-val{
+  font-size:13px;
+  font-weight:900;
+  color:#ffe89e;
+}
+.coin-plus-btn{
+  width:22px;
+  height:22px;
+  padding:0;
+  border-radius:50%;
+  background:linear-gradient(180deg, #4fc3f7, #0288d1);
+  color:#fff;
+  font-size:16px;
+  font-weight:900;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1.5px solid #fff;
+  box-shadow:0 2px 5px rgba(0,0,0,0.5);
+}
+.lobby-icon-btn{
+  background:linear-gradient(180deg, #ffe38f, #dfa834);
+  color:#241302;
+  border:1.5px solid #fff6cc;
+  border-radius:8px;
+  padding:5px 9px;
+  font-size:12px;
+  font-weight:900;
+}
+
+.lobby-center{
+  flex:1;
+  display:grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap:14px;
+  align-items:center;
+  max-width:1060px;
+  width:100%;
+  margin:0 auto;
+  min-height:0;
+}
+
+/* 4-Player Table Preview with Human Faces & Editable Names */
+.lobby-players-table{
+  position:relative;
+  height:100%;
+  max-height:245px;
+  background:radial-gradient(ellipse at center, rgba(163,22,38,0.45) 0%, rgba(28,3,7,0.75) 100%);
+  border:2px solid rgba(247,215,116,0.42);
+  border-radius:24px;
+  display:grid;
+  grid-template-areas:
+    ". top ."
+    "left mid right"
+    ". bottom .";
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr auto 1fr;
+  padding:8px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,0.65), 0 6px 18px rgba(0,0,0,0.55);
+}
+.lp-slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+}
+.lp-top{grid-area:top}
+.lp-left{grid-area:left}
+.lp-right{grid-area:right}
+.lp-bottom{grid-area:bottom}
+.lp-mid{
+  grid-area:mid;
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  color:rgba(255,232,158,0.75);
+  letter-spacing:1px;
+}
+.human-avatar-wrap{
+  position:relative;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:linear-gradient(180deg, #fff8e1, #ffe082);
+  border:2.5px solid var(--gold);
+  box-shadow:0 4px 10px rgba(0,0,0,0.65);
+  overflow:visible;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.human-avatar-wrap svg{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  overflow:hidden;
+}
+.edit-name-badge{
+  position:absolute;
+  top:-4px;
+  right:-6px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#1f2937;
+  color:#ffe57f;
+  border:1.5px solid #ffe57f;
+  font-size:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 2px 5px rgba(0,0,0,0.7);
+}
+.lp-name-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:linear-gradient(180deg, #00acc1, #007c91);
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  padding:2px 9px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.65);
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,0.55);
+  max-width:118px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.lp-name-tag.bot-tag{
+  background:linear-gradient(180deg, #d81b60, #880e4f);
+}
+
+/* Mode Buttons Column */
+.lobby-modes{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+}
+.mode-cards-row{
+  display:flex;
+  gap:10px;
+  width:100%;
+  justify-content:center;
+}
+.mode-card{
+  position:relative;
+  flex:1;
+  max-width:165px;
+  min-height:94px;
+  border-radius:14px;
+  border:2px solid #ffe57f;
+  background:linear-gradient(180deg, #29b6f6 0%, #0277bd 100%);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:8px 6px;
+  cursor:pointer;
+  box-shadow:0 6px 14px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.45);
+  transition:transform 0.15s;
+}
+.mode-card:active{transform:scale(0.96)}
+.mode-card.play-main{
+  background:linear-gradient(180deg, #ffb300 0%, #e65100 100%);
+  border-color:#fff8e1;
+}
+.mode-card.upcoming-card{
+  background:linear-gradient(180deg, #26a69a 0%, #00695c 100%);
+  opacity:0.92;
+}
+.mode-icon{
+  font-size:28px;
+  margin-bottom:4px;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+.mode-title{
+  font-size:12px;
+  font-weight:950;
+  letter-spacing:0.4px;
+  text-align:center;
+  text-shadow:0 1px 3px rgba(0,0,0,0.75);
+}
+.upcoming-ribbon{
+  position:absolute;
+  top:-8px;
+  right:-6px;
+  background:linear-gradient(90deg, #ff1744, #d50000);
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  padding:2px 7px;
+  border-radius:999px;
+  border:1.5px solid #ffe57f;
+  letter-spacing:0.5px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.65);
+  text-transform:uppercase;
+}
+
+/* ================= DAILY BONUS MODAL (7 Days: 50x6 + Sunday 200) ================= */
+.daily-dialog{
+  max-width:460px;
+  width:95%;
+  background:linear-gradient(165deg, #6e0d1b 0%, #34040b 100%);
+  border:2.5px solid var(--gold);
+  color:#fff;
+  padding:12px 14px;
+}
+.daily-dialog h2{
+  margin:0 0 2px;
+  font-size:19px;
+  color:#ffe89e;
+  text-shadow:0 2px 6px rgba(0,0,0,0.7);
+}
+.daily-sub{
+  font-size:11px;
+  color:#f5d5d8;
+  margin:0 0 10px;
+}
+.daily-grid-6{
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  gap:5px;
+  margin-bottom:8px;
+}
+.day-box{
+  background:rgba(255,255,255,0.1);
+  border:1.5px solid rgba(247,215,116,0.35);
+  border-radius:9px;
+  padding:5px 2px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.day-box .d-lbl{
+  font-size:9px;
+  font-weight:900;
+  color:#ffe082;
+  background:rgba(0,0,0,0.4);
+  width:100%;
+  padding:1px 0;
+  border-radius:4px;
+}
+.day-box .d-coin{font-size:18px;margin:2px 0}
+.day-box .d-amt{
+  font-size:11px;
+  font-weight:900;
+  color:#fff;
+}
+.day-box.today{
+  background:linear-gradient(180deg, rgba(255,193,7,0.35), rgba(230,81,0,0.45));
+  border:2px solid #00e676;
+  box-shadow:0 0 12px rgba(0,230,118,0.65);
+  transform:scale(1.04);
+}
+.day-box.claimed{
+  opacity:0.52;
+  border-color:#9e9e9e;
+}
+.sunday-box{
+  background:linear-gradient(90deg, rgba(255,179,0,0.28), rgba(216,67,21,0.38), rgba(255,179,0,0.28));
+  border:2px solid var(--gold);
+  border-radius:11px;
+  padding:7px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.sunday-box.today{
+  border-color:#00e676;
+  box-shadow:0 0 15px rgba(0,230,118,0.75);
+}
+.sunday-box.claimed{opacity:0.55}
+
+/* ================= IN-GAME HEADER & ARENA (Phone Friendly Full Board View) ================= */
+header{
+  background:linear-gradient(90deg, #1a0205, #36060d, #1a0205);
+  padding:3px 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1.5px solid rgba(247,215,116,0.35);
+  box-shadow:0 2px 10px rgba(0,0,0,0.6);
+  flex:0 0 auto;
+  height:32px;
+}
+h1{
+  margin:0;
+  background:linear-gradient(180deg, #fff1b8, #e6b23c);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:2px;
+  display:inline-block;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+}
+.header-sub{font-size:9.5px;color:#f5d5d8;opacity:0.88;margin-left:5px}
+
+.arena{
+  flex:1 1 auto;
+  width:100%;
+  max-width:1360px;
+  margin:0 auto;
+  padding:3px 5px;
+  display:grid;
+  grid-template-columns: minmax(145px, 195px) 1fr minmax(145px, 195px);
+  grid-template-rows: minmax(76px, auto) 1fr auto;
+  grid-template-areas:
+    "left top right"
+    "left center right"
+    "bottom bottom bottom";
+  gap:4px;
+  overflow:hidden;
+  min-height:0;
+}
+
+.seat{
+  background:linear-gradient(160deg, rgba(65,10,18,0.72), rgba(28,3,7,0.85));
+  border:1.5px solid rgba(247,215,116,0.28);
+  border-radius:10px;
+  padding:4px 6px;
+  transition:0.2s;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  overflow:hidden;
+  min-height:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 8px rgba(0,0,0,0.45);
+}
+.seat.active{
+  outline:2px solid var(--gold);
+  background:linear-gradient(160deg, rgba(115,18,32,0.88), rgba(50,6,13,0.95));
+  box-shadow:0 0 16px rgba(247,215,116,0.45), inset 0 0 10px rgba(247,215,116,0.18);
+}
+
+.seat-top{grid-area:top;width:100%;margin:0 auto;max-height:102px}
+.seat-left{grid-area:left;overflow-y:auto}
+.seat-right{grid-area:right;overflow-y:auto}
+
+.seat-bottom{
+  grid-area:bottom;
+  background:linear-gradient(180deg, rgba(58,8,16,0.88), rgba(25,2,6,0.96));
+  border:1.5px solid rgba(247,215,116,0.4);
+  border-radius:10px;
+  padding:4px 8px;
+}
+
+.seat-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:10.5px;
+  border-bottom:1px solid rgba(247,215,116,0.2);
+  padding-bottom:2px;
+  margin-bottom:3px;
+  flex:0 0 auto;
+  gap:3px;
+}
+.seat-head b{font-size:11.5px;color:var(--gold)}
+
+.coin-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  background:linear-gradient(135deg, rgba(247,215,116,0.24), rgba(180,125,20,0.24));
+  border:1px solid rgba(247,215,116,0.65);
+  color:#ffe89e;
+  font-size:9.5px;
+  font-weight:800;
+  padding:1px 5px;
+  border-radius:999px;
+  margin-left:3px;
+}
+.mini-plus{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#0288d1;
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  margin-left:3px;
+  cursor:pointer;
+  border:1px solid #fff;
+  line-height:1;
+}
+
+.badge-down{
+  font-size:8.5px;
+  padding:1px 5px;
+  border-radius:5px;
+  background:rgba(255,255,255,0.1);
+  color:#f2d7da;
+  white-space:nowrap;
+}
+.badge-down.done{
+  background:rgba(247,215,116,0.22);
+  color:#ffe57f;
+  border:1px solid rgba(247,215,116,0.65);
+  font-weight:800;
+}
+
+.seat-melds{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  justify-content:center;
+  align-items:center;
+  overflow-y:auto;
+  max-height:74px;
+}
+.seat-top .seat-melds{
+  max-height:68px;
+  gap:6px;
+  padding:1px 3px;
+}
+.seat-bottom .seat-melds{
+  max-height:58px;
+  min-height:30px;
+  gap:6px;
+  margin-bottom:3px;
+  padding:2px 4px 3px;
+  border-bottom:1px dashed rgba(247,215,116,0.3);
+  background:rgba(15,1,3,0.35);
+  border-radius:7px;
+}
+
+/* Sachin (Left) & Sumon (Right) Clear Meld Display + Auto Shrink when many cards are laid */
+.seat-left .seat-melds, .seat-right .seat-melds{
+  display:flex;
+  flex-direction:column;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  justify-content:flex-start;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  width:100%;
+  gap:4px;
+  padding-right:1px;
+}
+.seat-left .meld, .seat-right .meld{
+  width:100%;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  padding:3px 4px;
+}
+.seat-left .meld-label, .seat-right .meld-label{
+  width:100%;
+  text-align:center;
+}
+
+/* Dynamic Auto-Scaling Tiers for Side Seats (Sachin & Sumon) so all cards remain visible */
+.side-scale-md .meld{padding:2px 3px;border-radius:6px}
+.side-scale-md .meld-label{font-size:8px;margin-bottom:1px}
+.side-scale-md .mini{min-width:27px;height:35px;font-size:11.5px;padding:1px 3px;margin:1px}
+.side-scale-md .mini.is-juki{font-size:9px}
+
+.side-scale-sm .meld{padding:1.5px 2px;border-radius:5px}
+.side-scale-sm .meld-label{font-size:7.5px;margin-bottom:1px}
+.side-scale-sm .mini{min-width:22px;height:28px;font-size:10px;padding:1px 2px;margin:0.8px;border-width:1px}
+.side-scale-sm .mini.is-juki{font-size:8px}
+
+.side-scale-xs .meld{padding:1px 2px;border-radius:4px}
+.side-scale-xs .meld-label{font-size:7px;margin-bottom:0}
+.side-scale-xs .mini{min-width:18px;height:23px;font-size:8.8px;padding:0 1.5px;margin:0.5px;border-width:1px;border-radius:3px}
+.side-scale-xs .mini.is-juki{font-size:7.2px}
+
+.meld{
+  padding:3px 6px;
+  border-radius:7px;
+  border:1.5px solid rgba(247,215,116,0.45);
+  background:rgba(24,2,6,0.78);
+  text-align:center;
+  cursor:pointer;
+  transition:0.15s;
+  box-shadow:0 2px 6px rgba(0,0,0,0.45);
+}
+.meld:hover{background:rgba(247,215,116,0.18)}
+.meld.meld-sel{
+  border-color:#ffe57f;
+  background:rgba(247,215,116,0.3);
+  box-shadow:0 0 10px rgba(247,215,116,0.6);
+}
+.meld.meld-target{
+  border-color:#00e676;
+  box-shadow:0 0 8px rgba(0,230,118,0.55);
+}
+.meld-label{
+  font-size:8.5px;
+  font-weight:700;
+  color:#ffe082;
+  display:block;
+  margin-bottom:1.5px;
+}
+.mini{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:31px;
+  height:40px;
+  box-sizing:border-box;
+  background:linear-gradient(180deg, #ffffff, #f5f2eb);
+  color:#141414;
+  border:1.5px solid #d4c4a1;
+  border-radius:5px;
+  padding:2px 3px;
+  margin:1px;
+  font-weight:900;
+  font-size:12.5px;
+  line-height:1;
+  box-shadow:0 2px 5px rgba(0,0,0,0.65);
+  transition:all 0.2s ease;
+}
+.mini.red{color:#c62828}
+.mini.is-juki{border:1.5px dashed var(--juki);background:#fff3e0;color:#d84315;font-size:10px}
+
+.seat-center{
+  grid-area:center;
+  max-width:480px;
+  width:100%;
+  margin:0 auto;
+  background:
+    radial-gradient(ellipse at center, #a31626 0%, #6e0b16 55%, #3b040b 100%);
+  border:5px solid #2b1207;
+  outline:2px solid #e6b84c;
+  border-radius:999px;
+  padding:4px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  align-items:center;
+  overflow:hidden;
+  min-height:0;
+  box-shadow:
+    inset 0 0 28px rgba(0,0,0,0.82),
+    inset 0 0 0 2px rgba(247,215,116,0.42),
+    0 6px 18px rgba(0,0,0,0.75);
+  position:relative;
+}
+.seat-center::before{
+  content:'';
+  position:absolute;
+  inset:6px;
+  border:1px solid rgba(247,215,116,0.22);
+  border-radius:999px;
+  pointer-events:none;
+}
+.seat-center::after{
+  content:'♠ ♥ JUKI ♦ ♣';
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:4px;
+  color:rgba(247,215,116,0.12);
+  pointer-events:none;
+  white-space:nowrap;
+}
+.pot-banner{
+  background:linear-gradient(90deg, #1f0307, #4a0811, #1f0307);
+  border:1.5px solid var(--gold);
+  color:var(--gold-bright);
+  font-size:10px;
+  font-weight:800;
+  padding:1.5px 10px;
+  border-radius:999px;
+  z-index:2;
+  box-shadow:0 2px 8px rgba(0,0,0,0.65);
+}
+.table-piles{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  margin:1px 0;
+  padding:4px 14px 4px 14px;
+  background:rgba(22,2,5,0.58);
+  border:1.5px solid rgba(247,215,116,0.65);
+  border-radius:999px;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,0.75), 0 2px 8px rgba(0,0,0,0.45);
+  position:relative;
+  z-index:2;
+}
+.table-piles::before{
+  content:'';
+  position:absolute;
+  inset:3px;
+  border:1px dashed rgba(247,215,116,0.35);
+  border-radius:999px;
+  pointer-events:none;
+}
+.avatar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:21px;
+  height:21px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ffe596,#c98d1e);
+  color:#1a0d02;
+  margin-right:4px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.65);
+  vertical-align:middle;
+  border:1.5px solid #fff8;
+  overflow:hidden;
+}
+.avatar svg{
+  width:19px;
+  height:19px;
+}
+.pile-wrap{text-align:center;position:relative}
+.juki-mini-card{
+  position:absolute;
+  top:-6px;
+  right:-24px;
+  width:31px;
+  height:42px;
+  background:#fff8eb;
+  color:#17231f;
+  border:2px solid var(--juki);
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:2px 3px;
+  font-weight:900;
+  font-size:9.5px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.55);
+  z-index:5;
+  pointer-events:none;
+}
+.juki-mini-card.red{color:#c62828}
+.juki-mini-card .j-tag{
+  position:absolute;
+  bottom:-7px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--juki);
+  color:#fff;
+  font-size:7px;
+  padding:0 3px;
+  border-radius:3px;
+  letter-spacing:0.3px;
+}
+.hidden{display:none!important}
+.juki-mini-card.hidden{display:none!important}
+.pile{
+  width:36px;
+  height:46px;
+  border-radius:6px;
+  background:linear-gradient(180deg, #fff, #f2efe9);
+  color:#171717;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:11.5px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.75);
+  margin:0 auto 1px;
+  transition:0.15s;
+}
+.pile:active{transform:scale(0.95)}
+.back{
+  color:#ffe89e;
+  background:repeating-linear-gradient(45deg,#7a0c19,#7a0c19 5px,#d4a33b 5px,#d4a33b 7px);
+  cursor:pointer;
+  border:2px solid #f7d774;
+  text-shadow:0 1px 2px #000;
+}
+.discard-pile{cursor:pointer;border:2px solid #e6d5b8}
+.discard-pile.red{color:#c62828}
+
+.status{
+  color:#ffe89e;
+  font-weight:700;
+  text-align:center;
+  font-size:10.5px;
+  min-height:14px;
+  margin:1px 0;
+  z-index:2;
+  text-shadow:0 1px 3px rgba(0,0,0,0.85);
+}
+
+.bot-log{
+  width:82%;
+  max-width:410px;
+  background:rgba(18,2,4,0.84);
+  border:1px solid rgba(247,215,116,0.35);
+  border-radius:8px;
+  padding:2px 7px;
+  font-size:9px;
+  color:#f9e6e8;
+  line-height:1.22;
+  height:24px;
+  overflow-y:auto;
+  position:relative;
+  z-index:2;
+}
+.bot-log b{color:var(--gold)}
+.bot-log .highlight{color:#ffb74d;font-weight:800}
+.board-history{
+  width:94%;max-width:440px;max-height:62px;min-height:30px;
+  overflow-y:auto;position:relative;z-index:3;
+  background:rgba(20,2,5,.88);border:1px solid rgba(247,215,116,.55);
+  border-radius:7px;padding:3px 7px;color:#fff4d2;
+  font-size:9px;line-height:1.3;text-align:left;
+  scrollbar-width:thin;
+}
+.board-history-title{font-weight:900;color:#ffe082;border-bottom:1px solid rgba(247,215,116,.25);padding-bottom:2px;margin-bottom:2px}
+#board-history-items>div{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#board-history-items b{color:#ffd86b}
+
+.user-area-grid{
+  display:grid;
+  grid-template-columns: 1fr auto;
+  gap:8px;
+  align-items:center;
+}
+.hand{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:4px;
+  padding:2px 2px 1px;
+  min-height:54px;
+  align-items:center;
+  overflow-x:auto;
+}
+.card{
+  flex:0 0 43px;
+  height:54px;
+  background:linear-gradient(180deg, #ffffff, #f7f4ed);
+  color:#171717;
+  border:2px solid #dfd3bc;
+  border-radius:6px;
+  padding:2px 3px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  font-weight:800;
+  font-size:11px;
+  cursor:grab;
+  box-shadow:0 3px 7px rgba(0,0,0,0.65);
+  position:relative;
+  transition:transform 0.15s, border-color 0.15s;
+  touch-action:none;
+}
+.card:active{cursor:grabbing}
+.card.drag-over{
+  border-left:3px solid #00e676;
+  transform:translateX(4px) translateY(-4px);
+}
+.move-mini-btns{
+  display:flex;
+  justify-content:space-between;
+  gap:1px;
+  margin-top:0;
+}
+.move-arrow{
+  background:#3b040b22;
+  color:#2b060d;
+  border-radius:3px;
+  font-size:7.5px;
+  line-height:1;
+  padding:1px 2.5px;
+  font-weight:900;
+}
+.move-arrow:hover{background:#f7d774}
+.red{color:#c62828}
+.card .center{font-size:14px;text-align:center;line-height:1}
+.card.sel{transform:translateY(-5px);border:2.5px solid var(--gold);box-shadow:0 5px 12px rgba(247,215,116,0.6);z-index:2}
+.card.is-juki{border-color:var(--juki);background:#fff8eb}
+.juki-badge{position:absolute;top:-5px;right:-2px;background:var(--juki);color:#fff;font-size:6.5px;padding:1px 3px;border-radius:3px;font-weight:900}
+
+.actions-col{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.actions-row{
+  display:flex;
+  gap:4px;
+  justify-content:flex-end;
+}
+
+button, select{
+  border:0;
+  border-radius:7px;
+  padding:5px 8px;
+  background:linear-gradient(180deg, #ffe38f, #dfa834);
+  color:#241302;
+  font-weight:800;
+  cursor:pointer;
+  font-size:10.5px;
+  transition:0.15s;
+  box-shadow:0 2px 4px rgba(0,0,0,0.4);
+}
+button:hover:not(:disabled){filter:brightness(1.07)}
+button:active:not(:disabled){transform:scale(0.96)}
+button.alt{background:linear-gradient(180deg, #f8f1f2, #e3d5d7);color:#2b060d}
+button.skip-btn{background:linear-gradient(180deg, #ff8a65, #d84315);color:#fff}
+button.juki-btn{background:linear-gradient(180deg, #ff9800, #e65100);color:#fff}
+button.sound-btn, select.lang-select{background:rgba(255,255,255,0.14);color:#ffe89e;border:1px solid rgba(247,215,116,0.45);padding:4px 8px;font-size:10.5px;outline:none}
+select.lang-select option{background:#2b060d;color:#fff;font-weight:700}
+button:disabled{opacity:.35;cursor:not-allowed}
+
+.top-controls{display:flex;gap:5px;align-items:center}
+.juki-pill{background:rgba(247,215,116,0.14);border:1px solid rgba(247,215,116,0.35);padding:2.5px 7px;border-radius:6px;font-size:10px;color:#ffe082;font-weight:800}
+
+/* Compact Mobile Landscape Media Query so full board is always 100% visible on phone screens */
+@media (max-height: 440px) {
+  .win-dialog{width:min(86vw,360px);max-width:360px;max-height:94vh;padding:7px 9px}
+  .win-dialog .trophy{width:46px;height:46px}
+  .win-dialog .trophy svg{width:44px;height:44px}
+  .win-dialog .winner-name{font-size:14px}
+  .win-dialog .win-details{max-height:82px;padding:4px;margin:4px 0 5px}
+  .win-dialog .win-actions-row button{padding:5px 4px;font-size:9px}
+  header{height:28px;padding:2px 8px}
+  h1{font-size:14px}
+  .header-sub{font-size:8.5px}
+  .arena{
+    grid-template-columns: 145px 1fr 145px;
+    grid-template-rows: minmax(64px, 78px) 1fr auto;
+    gap:3px;
+    padding:2px 4px;
+  }
+  .seat{padding:3px 5px;border-radius:8px}
+  .seat-head{font-size:9.5px;margin-bottom:2px}
+  .seat-head b{font-size:10.5px}
+  .avatar{width:18px;height:18px}
+  .avatar svg{width:16px;height:16px}
+  .seat-top{max-height:78px}
+  .seat-top .seat-melds{max-height:50px}
+  .seat-bottom{padding:3px 6px}
+  .seat-bottom .seat-melds{max-height:44px;min-height:24px;margin-bottom:2px;padding:1.5px 3px}
+  .mini{min-width:25px;height:32px;font-size:11px;padding:1px 2px}
+  .seat-center{padding:2px 12px;border-width:4px}
+  .pot-banner{font-size:9px;padding:1px 8px}
+  .table-piles{padding:2px 10px 2px 10px;gap:12px}
+  .pile{width:30px;height:38px;font-size:10.5px}
+  .juki-mini-card{width:26px;height:35px;font-size:8.5px;right:-20px}
+  .status{font-size:9.5px;min-height:12px}
+  .bot-log{height:20px;font-size:8.5px}
+  .board-history{max-height:48px;min-height:25px;font-size:8px;padding:2px 5px;width:96%}
+  .board-history-title{font-size:8px}
+  .hand{min-height:44px;gap:3px}
+  .card{flex:0 0 38px;height:46px;font-size:10px;padding:1.5px 2.5px}
+  .card .center{font-size:12px}
+  button{padding:4px 6px;font-size:9.5px}
+}
+
+
+.juki-choice-dialog{max-width:min(560px,92vw);width:92%;padding:14px 18px;background:linear-gradient(145deg,#fffdf7,#fff0ce);border:3px solid #f7d774}
+.juki-choice-dialog h2{color:#4a0812;font-size:clamp(16px,3.2vw,22px);margin:5px 0 12px}
+.juki-choice-options{display:flex;flex-direction:row;justify-content:center;gap:12px;flex-wrap:wrap}
+.juki-choice-option{min-width:145px;min-height:54px;padding:10px 16px;font-size:clamp(13px,2.4vw,17px);border:2px solid #8d5a13;border-radius:10px;background:linear-gradient(180deg,#ffe89e,#dfa834);color:#2b060d}
+@media (orientation:landscape){.juki-choice-dialog{max-width:520px}.juki-choice-options{flex-wrap:nowrap}}
+.overlay.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(16,1,4,0.92);display:grid;place-items:center;padding:14px;z-index:90}
+.dialog{max-width:340px;width:100%;background:#fff;color:#1f1214;border-radius:14px;padding:16px;text-align:center;box-shadow:0 10px 30px #00000099;position:relative;z-index:92}
+.dialog h2{margin:4px 0 8px;font-size:17px}
+.juki-logo{font-size:26px;color:var(--juki);font-weight:900;letter-spacing:2px}
+
+/* Settings & Help Modal Styling */
+.settings-dialog{
+  max-width:350px;
+  background:linear-gradient(160deg, #4a0812, #1f0206);
+  color:#fff;
+  border:2px solid var(--gold);
+}
+.settings-dialog h2{color:var(--gold);margin-bottom:10px}
+.setting-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(247,215,116,0.25);
+  padding:7px 10px;
+  border-radius:9px;
+  margin-bottom:7px;
+  font-size:11.5px;
+  font-weight:700;
+  gap:8px;
+}
+
+.help-dialog{
+  max-width:450px;
+  width:95%;
+  background:linear-gradient(160deg, #4a0812, #1f0206);
+  color:#fff;
+  border:2px solid var(--gold);
+  text-align:left;
+  padding:14px 16px;
+}
+.help-dialog h2{
+  color:var(--gold);
+  margin:0 0 10px;
+  font-size:16px;
+  text-align:center;
+}
+.help-list{
+  max-height:210px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding-right:4px;
+}
+.help-item{
+  background:rgba(255,255,255,0.09);
+  border:1px solid rgba(247,215,116,0.28);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:11.5px;
+  line-height:1.4;
+}
+.help-item b{
+  color:#ffe57f;
+  display:block;
+  font-size:12px;
+  margin-bottom:2px;
+}
+
+/* Edit Player Names & Coin Store Modal */
+.name-input-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,0.09);
+  border:1px solid rgba(247,215,116,0.3);
+  border-radius:8px;
+  padding:5px 8px;
+  margin-bottom:6px;
+}
+.name-input-row input{
+  flex:1;
+  background:rgba(0,0,0,0.45);
+  border:1px solid var(--gold);
+  border-radius:6px;
+  color:#fff;
+  padding:5px 8px;
+  font-size:12px;
+  font-weight:800;
+  outline:none;
+}
+.coin-pack-btn{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:9px 12px;
+  margin-bottom:7px;
+  font-size:12.5px;
+  background:linear-gradient(90deg, #ffe082, #ffb300);
+  color:#2b060d;
+  border:1.5px solid #fff;
+}
+
+.win-dialog{
+  width: min(88vw, 390px);
+  max-width:390px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:10px 12px;
+  background:linear-gradient(145deg,#fffdf7,#fff2d6);
+  border:2.5px solid var(--gold);
+  animation:popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+.win-dialog h2{font-size:15px;margin:2px 0 5px}
+.win-dialog .trophy{width:58px;height:60px;margin:0 auto 2px}
+.win-dialog .trophy svg{width:56px;height:58px}
+.win-dialog .winner-name{font-size:16px;margin:2px 0}
+.win-dialog .coin-win-badge{font-size:10px;padding:3px 9px;margin:3px 0 4px}
+.win-dialog .win-details{padding:6px;margin:5px 0 7px;max-height:105px}
+.win-dialog .win-step-text{font-size:10px;margin-bottom:4px}
+.win-dialog .win-meld-box{padding:3px 4px;font-size:9px}
+.win-dialog .win-meld-box .mini{height:27px;min-width:22px;font-size:9px}
+.win-dialog .win-actions-row{gap:6px;margin-top:4px}
+.win-dialog .win-actions-row button{font-size:10px;padding:7px 5px}
+.win-details{
+  background:#5e0b1612;
+  border:1.5px solid #5e0b1633;
+  border-radius:10px;
+  padding:8px;
+  margin:8px 0 12px;
+  text-align:center;
+  max-height:140px;
+  overflow-y:auto;
+}
+.win-step-text{
+  font-size:12px;
+  font-weight:700;
+  color:#4a0812;
+  margin-bottom:6px;
+}
+.win-melds-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  justify-content:center;
+}
+.win-meld-box{
+  background:#5e0b16;
+  color:#fff;
+  border:1px solid #f7d774;
+  border-radius:7px;
+  padding:4px 6px;
+  font-size:10px;
+}
+.win-meld-box .mini{
+  font-size:11px;
+  padding:1px 4px;
+  height:32px;
+  min-width:26px;
+}
+.win-actions-row{
+  display:flex;
+  gap:8px;
+  margin-top:6px;
+}
+.win-actions-row button{
+  flex:1;
+  font-size:12px;
+  padding:9px 8px;
+}
+.trophy{
+  width:84px;
+  height:88px;
+  margin:0 auto 4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:cartoonJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate;
+  transform-origin:bottom center;
+}
+.trophy svg{
+  width:82px;
+  height:86px;
+  overflow:visible;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,0.28));
+}
+@keyframes cartoonJump{
+  0%{transform:translateY(4px) scaleX(1.06) scaleY(0.92)}
+  45%{transform:translateY(-10px) scaleX(0.96) scaleY(1.05)}
+  100%{transform:translateY(-16px) rotate(-2deg) scaleX(0.95) scaleY(1.06)}
+}
+.winner-name{font-size:19px;font-weight:900;color:#6e0b16;margin:4px 0}
+.coin-win-badge{
+  display:inline-block;
+  background:linear-gradient(90deg, #d84315, #ff8f00);
+  color:#fff;
+  font-weight:900;
+  font-size:12.5px;
+  padding:4px 12px;
+  border-radius:999px;
+  margin:4px 0 6px;
+  box-shadow:0 3px 8px rgba(216,67,21,0.4);
+}
+.confetti-piece{
+  position:fixed;
+  top:-12px;
+  width:9px;
+  height:13px;
+  border-radius:2px;
+  z-index:95;
+  pointer-events:none;
+  animation:fall linear forwards;
+}
+@keyframes popIn{0%{transform:scale(0.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(105vh) rotate(720deg);opacity:0.2}
+}
+
+/* Feed Animation Banner & Meld Pulse */
+.feed-toast{
+  position:fixed;
+  top:46%;
+  left:50%;
+  transform:translate(-50%, -50%) scale(0.7);
+  background:linear-gradient(135deg, #2b060d 0%, #7a0c19 50%, #2b060d 100%);
+  border:2px solid #ffe57f;
+  color:#fff;
+  padding:7px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:0.4px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.85), 0 0 18px rgba(247,215,116,0.65);
+  z-index:95;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+  animation:feedPopFloat 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.feed-toast .ft-card{
+  background:#fff;
+  color:#141414;
+  padding:2px 7px;
+  border-radius:5px;
+  font-size:13px;
+  font-weight:900;
+  border:1.5px solid #f7d774;
+  box-shadow:0 2px 5px rgba(0,0,0,0.5);
+}
+.feed-toast .ft-card.red{color:#c62828}
+.meld.meld-fed-flash{
+  border-color:#ffe57f !important;
+  background:rgba(247,215,116,0.42) !important;
+  box-shadow:0 0 16px rgba(255,229,127,0.95) !important;
+  animation:meldPulse 1.3s ease-out;
+}
+@keyframes feedPopFloat{
+  0%{opacity:0;transform:translate(-50%, -35%) scale(0.65)}
+  18%{opacity:1;transform:translate(-50%, -50%) scale(1.06)}
+  30%{opacity:1;transform:translate(-50%, -50%) scale(1)}
+  80%{opacity:1;transform:translate(-50%, -58%) scale(1)}
+  100%{opacity:0;transform:translate(-50%, -72%) scale(0.92)}
+}
+
+/* Pot Coin Toss Animation (20 coins from each of the 4 players into center pot) */
+.flying-pot-coin{
+  position:fixed;
+  z-index:88;
+  pointer-events:none;
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  background:radial-gradient(circle at 35% 35%, #fff59d, #fbc02d 60%, #e65100 100%);
+  color:#2b060d;
+  border:1.5px solid #fff;
+  border-radius:999px;
+  padding:2px 7px;
+  font-size:11px;
+  font-weight:950;
+  box-shadow:0 4px 12px rgba(0,0,0,0.75), 0 0 10px rgba(255,215,0,0.85);
+  transform:translate(-50%, -50%) scale(1);
+  transition:left 0.72s cubic-bezier(0.22, 1, 0.36, 1), top 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s ease, opacity 0.25s ease;
+}
+.pot-banner.pot-collect-pulse{
+  transform:scale(1.16);
+  box-shadow:0 0 22px rgba(255,224,130,0.95), 0 2px 10px rgba(0,0,0,0.8);
+  border-color:#fff;
+  transition:transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+@keyframes meldPulse{
+  0%{transform:scale(1.08)}
+  50%{transform:scale(0.98)}
+  100%{transform:scale(1)}
+}
+
+/* v47: compact clean board, clear bot hand counters and entry lobby */
+.entry-level-dialog { max-width:360px; background:linear-gradient(160deg,#4a0812,#1f0206); color:#fff; border:2px solid var(--gold); }
+.entry-level-dialog h2 { color:var(--gold); }
+.entry-level-dialog p { font-size:12px; color:#f5d5d8; margin:4px 0 12px; }
+.entry-level-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
+.entry-level-grid button { min-height:54px; font-size:14px; border:1.5px solid #fff2c2; }
+#entry-level-cancel { width:100%; }
+.status, .bot-log { display:none !important; }
+.table-piles .pile-wrap small { display:none !important; }
+.seat-bottom .seat-melds { border:0; background:transparent; min-height:0; max-height:30px; padding:0 3px; margin:0; }
+.meld-label { display:none !important; }
+.seat-left .seat-head, .seat-right .seat-head { align-items:flex-start; flex-wrap:wrap; }
+.seat-left .seat-head > div, .seat-right .seat-head > div { display:flex; align-items:center; flex-wrap:wrap; gap:3px; min-width:0; }
+.seat-left .badge-down, .seat-right .badge-down { white-space:normal; line-height:1.15; max-width:100%; font-size:8px; }
+.side-card-count { display:inline-block; white-space:nowrap; font-weight:900; color:#ffe89e; }
+.bot-hand-backs { display:inline-flex; align-items:center; height:22px; margin-left:3px; padding-left:2px; vertical-align:middle; }
+.bot-card-back { display:inline-block; width:10px; height:17px; margin-left:-4px; border:1px solid #ffe082; border-radius:2px; background:repeating-linear-gradient(45deg,#7a0c19,#7a0c19 3px,#d4a33b 3px,#d4a33b 4px); box-shadow:0 1px 2px #000; }
+.seat-left .seat-melds, .seat-right .seat-melds { padding-top:3px; }
+@media (max-height:440px) {
+  .bot-hand-backs { height:18px; }
+  .bot-card-back { width:8px; height:14px; margin-left:-3px; }
+  .seat-left .badge-down, .seat-right .badge-down { font-size:7.5px; }
+  .entry-level-dialog { padding:12px; }
+}
+
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#2b060d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JUKI Game">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-512.png">
+</head>
+<body>
+<div id="game-wrapper">
+
+  <!-- 1. SPLASH SCREEN (29 Card Game Style Intro) -->
+  <div class="splash-screen" id="splash-screen">
+    <div class="splash-pattern"></div>
+    <div class="splash-cards-fan">
+      <div class="sp-card left">
+        <span>J♠</span>
+        <span class="sp-mid">♠</span>
+        <span style="text-align:right">J</span>
+      </div>
+      <div class="sp-card right">
+        <span>9♥</span>
+        <span class="sp-mid">♥</span>
+        <span style="text-align:right">9</span>
+      </div>
+    </div>
+    <h1 class="splash-title">JUKI</h1>
+    <div class="splash-sub">CARD GAMES</div>
+    <div class="splash-suits">♦ ♣ ♥ ♠</div>
+    <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+  </div>
+
+  <!-- 2. HOME LOBBY SCREEN (Play Offline + Play with Others/Friends Upcoming + Player Faces + Coins +) -->
+  <div class="lobby-screen" id="lobby-screen">
+    <div class="lobby-topbar">
+      <div class="lobby-brand">
+        <span class="lobby-brand-badge">♠ JUKI CARD GAMES</span>
+        <button class="lobby-icon-btn" id="lobby-daily-btn">🎁 Daily Bonus</button>
+      </div>
+      <div class="lobby-top-right">
+        <div class="coin-pill-bar">
+          <span>🪙</span>
+          <span class="c-val" id="lobby-user-coins">500</span>
+          <button class="coin-plus-btn" id="lobby-add-coins" title="Add Coins">+</button>
+        </div>
+        <button class="lobby-icon-btn" id="lobby-edit-names-btn">✏️ Names</button>
+        <button class="lobby-icon-btn" id="lobby-settings-btn">⚙️</button>
+      </div>
+    </div>
+
+    <div class="lobby-center">
+      <!-- Left: 4 Human Avatars & Editable Names -->
+      <div class="lobby-players-table">
+        <!-- Top: Akash -->
+        <div class="lp-slot lp-top">
+          <div class="human-avatar-wrap" id="lobby-ava-2">
+            <span class="edit-name-badge" data-edit-p="2">✏️</span>
+          </div>
+          <div class="lp-name-tag bot-tag" data-edit-p="2" id="lobby-name-2">Akash</div>
+        </div>
+        <!-- Left: Sachin -->
+        <div class="lp-slot lp-left">
+          <div class="human-avatar-wrap" id="lobby-ava-1">
+            <span class="edit-name-badge" data-edit-p="1">✏️</span>
+          </div>
+          <div class="lp-name-tag bot-tag" data-edit-p="1" id="lobby-name-1">Sachin</div>
+        </div>
+        <!-- Center Table Emblem -->
+        <div class="lp-mid">♠ ♥ ♦ ♣<br>4 PLAYERS</div>
+        <!-- Right: Sumon -->
+        <div class="lp-slot lp-right">
+          <div class="human-avatar-wrap" id="lobby-ava-3">
+            <span class="edit-name-badge" data-edit-p="3">✏️</span>
+          </div>
+          <div class="lp-name-tag bot-tag" data-edit-p="3" id="lobby-name-3">Sumon</div>
+        </div>
+        <!-- Bottom: Tanmay (You) -->
+        <div class="lp-slot lp-bottom">
+          <div class="human-avatar-wrap" id="lobby-ava-0">
+            <span class="edit-name-badge" data-edit-p="0">✏️</span>
+          </div>
+          <div class="lp-name-tag" data-edit-p="0" id="lobby-name-0">Tanmay</div>
+        </div>
+      </div>
+
+      <!-- Right: Play Modes -->
+      <div class="lobby-modes">
+        <div class="mode-cards-row">
+          <div class="mode-card play-main" id="btn-play-offline">
+            <div class="mode-icon">🃏</div>
+            <div class="mode-title" id="lbl-play-offline">PLAY OFFLINE</div>
+          </div>
+          <div class="mode-card upcoming-card" id="btn-play-others">
+            <span class="upcoming-ribbon" id="lbl-up-1">UPCOMING</span>
+            <div class="mode-icon">🌍</div>
+            <div class="mode-title" id="lbl-play-others">PLAY WITH OTHERS</div>
+          </div>
+        </div>
+        <div class="mode-cards-row">
+          <div class="mode-card" id="btn-tournament" style="max-width:210px;background:linear-gradient(180deg,#8e24aa 0%,#4a148c 100%);border-color:#ffe082">
+            <div class="mode-icon">🏆</div>
+            <div class="mode-title">64 PLAYER TOURNAMENT</div>
+          </div>
+        </div>
+        <div class="mode-cards-row">
+          <div class="mode-card upcoming-card" id="btn-play-friends" style="max-width:210px">
+            <span class="upcoming-ribbon" id="lbl-up-2">UPCOMING</span>
+            <div class="mode-icon">👥</div>
+            <div class="mode-title" id="lbl-play-friends">PLAY WITH FRIENDS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="entry-level-modal">
+    <div class="dialog entry-level-dialog">
+      <h2>SELECT ENTRY LEVEL</h2>
+      <p>Choose your table entry. Winner takes the full 4-player pot.</p>
+      <div class="entry-level-grid">
+        <button data-entry-fee="20">🪙 20 Coins</button>
+        <button data-entry-fee="50">🪙 50 Coins</button>
+        <button data-entry-fee="100">🪙 100 Coins</button>
+        <button data-entry-fee="500">🪙 500 Coins</button>
+      </div>
+      <button class="alt" id="entry-level-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="tournament-modal">
+    <div class="dialog entry-level-dialog" style="max-width:390px">
+      <h2>🏆 64 PLAYER KNOCKOUT</h2>
+      <p>Entry Fee: <b>300 Coins</b> · Total Players: <b>64</b></p>
+      <div style="background:#25030a;border:1px solid #d6ad45;border-radius:12px;padding:10px;margin:10px 0;text-align:left;line-height:1.8">
+        <div>🥇 1st Round: 64 → 16 Players</div>
+        <div>🥈 2nd Round: 16 → 4 Players</div>
+        <div>🏆 Final: 4 → 1 Winner</div>
+        <hr style="border-color:#8d6e35">
+        <div style="font-size:18px;color:#ffe082;font-weight:900">Prize Pool: 19,200 Coins</div>
+        <small>Final winner takes the entire prize pool.</small>
+      </div>
+      <button id="tournament-start" style="width:100%;background:linear-gradient(90deg,#ffca28,#ef6c00);color:#321500;font-weight:900">JOIN TOURNAMENT · 300 🪙</button>
+      <button class="alt" id="tournament-cancel" style="width:100%;margin-top:8px">Cancel</button>
+    </div>
+  </div>
+
+  <!-- 3. MAIN GAME HEADER & ARENA -->
+  <header>
+    <div>
+      <h1>JUKI</h1>
+      <span class="header-sub" id="header-matchup">Tanmay vs Sachin · Akash · Sumon</span>
+    </div>
+    <div class="top-controls">
+      <span class="juki-pill" id="match-score" style="max-width:430px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">বাজি 1/10 · জয়: 0-0-0-0</span>
+      <span class="juki-pill" id="juki-hint">JUKI: আগে DOWN করুন</span>
+      <button class="sound-btn" id="home-btn">🏠 Lobby</button>
+      <button class="sound-btn" id="help-btn">❓ Help</button>
+      <button class="sound-btn" id="settings-btn">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <div class="arena">
+    <!-- উপরে: Akash -->
+    <div class="seat seat-top" id="seat-2">
+      <div class="seat-head">
+        <div>
+          <span class="avatar" id="game-ava-2"></span><b id="game-name-2">Akash</b>
+          <span class="coin-chip" id="coins-2">🪙 500</span> ·
+          <span id="count-2" class="side-card-count">8টি তাস</span> <span id="turn-2"></span>
+          <span class="bot-hand-backs" id="bot-hand-2" aria-label="Akash-এর হাতে বাকি তাস"></span>
+        </div>
+        <span class="badge-down" id="down-badge-2">DOWN বাকি (0/8 · খাওয়ানো: 0টি)</span>
+      </div>
+      <div class="seat-melds" id="melds-2"><small style="opacity:0.6">নামানো তাস নেই</small></div>
+    </div>
+
+    <!-- বামে: Sachin -->
+    <div class="seat seat-left" id="seat-1">
+      <div class="seat-head">
+        <div>
+          <span class="avatar" id="game-ava-1"></span><b id="game-name-1">Sachin</b>
+          <span class="coin-chip" id="coins-1">🪙 500</span> ·
+          <span id="count-1" class="side-card-count">8টি তাস</span> <span id="turn-1"></span>
+          <span class="bot-hand-backs" id="bot-hand-1" aria-label="Bot-এর হাতে বাকি তাস"></span>
+        </div>
+        <span class="badge-down" id="down-badge-1">DOWN বাকি (0/8 · খাওয়ানো: 0টি)</span>
+      </div>
+      <div class="seat-melds" id="melds-1"><small style="opacity:0.6">নামানো তাস নেই</small></div>
+    </div>
+
+    <!-- মাঝে: মূল টেবিল -->
+    <div class="seat-center">
+      <div class="pot-banner" id="pot-banner">🏆 বোর্ড পট: 🪙 80 (এন্ট্রি: 20/জন)</div>
+      <div class="table-piles" id="table-piles">
+        <div class="pile-wrap">
+          <div class="pile back" id="draw">🂠 19</div>
+          <small id="lbl-deck" style="font-size:9.5px;color:#ffe89e">বান্ডিল</small>
+        </div>
+        <div class="pile-wrap">
+          <div class="pile discard-pile" id="topdiscard">3♣</div>
+          <small id="lbl-discard" style="font-size:9.5px;color:#ffe89e">ফেলা তাস (খাওয়া)</small>
+        </div>
+        <div class="pile-wrap hidden" id="board-juki-group" style="display:flex;align-items:center;gap:6px;border-left:1.5px dashed rgba(247,215,116,0.5);padding-left:10px">
+          <div style="text-align:center">
+            <div class="pile" id="chapa-card-pile" style="width:32px;height:42px;font-size:10.5px;border:1.5px solid #ffd54f">—</div>
+            <small id="lbl-chapa" style="font-size:8.5px;color:#ffe082;display:block">চাপা তাস</small>
+          </div>
+          <div style="text-align:center">
+            <div class="pile" id="juki-board-pile" style="width:32px;height:42px;font-size:11px;border:2px solid #ff8f00;background:#fff8eb">—</div>
+            <small style="font-size:8.5px;color:#ffb74d;font-weight:900;display:block">JUKI★</small>
+          </div>
+        </div>
+      </div>
+      <div class="status" id="status">Tanmay-এর পালা। আগে সাধারণ নিয়মে DOWN দিন, তারপর ১টি তাস ফেলে পালা শেষ করুন।</div>
+      <div class="bot-log" id="bot-log"><b>সাম্প্রতিক চাল:</b><br>নতুন খেলা শুরু হলো।</div>
+      <div class="board-history" id="board-history" aria-live="polite">
+        <div class="board-history-title">📜 কে কোন তাস খেলল / ফেলল</div>
+        <div id="board-history-items">খেলা শুরু হলে চালের বিবরণ এখানে দেখা যাবে।</div>
+      </div>
+    </div>
+
+    <!-- ডানে: Sumon -->
+    <div class="seat seat-right" id="seat-3">
+      <div class="seat-head">
+        <div>
+          <span class="avatar" id="game-ava-3"></span><b id="game-name-3">Sumon</b>
+          <span class="coin-chip" id="coins-3">🪙 500</span> ·
+          <span id="count-3" class="side-card-count">8টি তাস</span> <span id="turn-3"></span>
+          <span class="bot-hand-backs" id="bot-hand-3" aria-label="Bot-এর হাতে বাকি তাস"></span>
+        </div>
+        <span class="badge-down" id="down-badge-3">DOWN বাকি (0/8 · খাওয়ানো: 0টি)</span>
+      </div>
+      <div class="seat-melds" id="melds-3"><small style="opacity:0.6">নামানো তাস নেই</small></div>
+    </div>
+
+    <!-- নিচে: Tanmay (আপনি) -->
+    <div class="seat seat-bottom active" id="seat-0">
+      <div class="seat-head">
+        <div>
+          <span class="avatar" id="game-ava-0"></span><b id="lbl-you">Tanmay (আপনি)</b>
+          <span class="coin-chip"><span id="coins-0">🪙 500</span><span class="mini-plus" id="game-add-coins" title="Add Coins">+</span></span> ·
+          <span id="count-0">8টি তাস</span> <span id="turn-0"></span>
+          <span class="badge-down" id="down-badge-0" style="margin-left:5px">DOWN বাকি (0/8 · খাওয়ানো: 0টি)</span>
+        </div>
+        <div>
+          <button class="alt" id="sort-rank" style="padding:2px 5px;font-size:9.5px">র‍্যাঙ্ক সাজান</button>
+          <button class="alt" id="sort-suit" style="padding:2px 5px;font-size:9.5px">স্যুট সাজান</button>
+        </div>
+      </div>
+
+      <div class="seat-melds" id="melds-0"><small style="opacity:0.6">Tanmay-এর নামানো তাস এখানে দেখাবে (মোট সর্বোচ্চ ৮টি তাস নামানো যাবে)</small></div>
+
+      <div class="user-area-grid">
+        <div class="hand" id="hand"></div>
+        <div class="actions-col">
+          <div class="actions-row">
+            <button id="lay" disabled>DOWN / তাস নামাও</button>
+            <button class="alt" id="feed" disabled>বোর্ডে তাস খাওয়াও</button>
+            <button class="skip-btn" id="exit-game-btn">🚪 Exit Game</button>
+          </div>
+          <div class="actions-row">
+            <button class="alt" id="throw" disabled>তাস ফেলো</button>
+            <button class="alt" id="finish" disabled>পালা শেষ</button>
+            <button class="alt" id="restart">নতুন খেলা (-20 🪙)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Bonus Modal (6 Days x 50 Coins + Sunday 200 Coins) -->
+  <div class="overlay hidden" id="daily-modal">
+    <div class="dialog daily-dialog">
+      <h2 id="daily-head">🎁 Daily Bonus (দৈনিক বোনাস)</h2>
+      <p class="daily-sub" id="daily-sub">প্রতিদিন প্রথমবার গেম ওপেন করলেই কয়েন জিতুন! (সোম-শনি ৫০ 🪙, রবিবার ২০০ 🪙)</p>
+      <div class="daily-grid-6" id="daily-grid-6"></div>
+      <div class="sunday-box" id="sunday-box">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:28px">🧰</span>
+          <div style="text-align:left">
+            <div style="font-size:12px;font-weight:900;color:#ffe57f" id="lbl-sunday-title">SUNDAY MEGA BONUS (রবিবার)</div>
+            <div style="font-size:10.5px;color:#fff8e1" id="lbl-sunday-desc">সপ্তাহের বিশেষ বোনাস</div>
+          </div>
+        </div>
+        <div style="font-size:16px;font-weight:950;color:#ffe89e">+200 🪙</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="daily-claim-btn" style="flex:2;font-size:13px;padding:9px">Claim Reward (+50 🪙)</button>
+        <button class="alt" id="daily-close-btn" style="flex:1">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Player Names Modal -->
+  <div class="overlay hidden" id="names-modal">
+    <div class="dialog settings-dialog">
+      <h2 id="names-head">✏️ প্লেয়ারদের নাম পরিবর্তন করুন</h2>
+      <div class="name-input-row">
+        <span id="edit-ava-0"></span>
+        <input type="text" id="input-name-0" maxlength="14" placeholder="আপনার নাম">
+      </div>
+      <div class="name-input-row">
+        <span id="edit-ava-1"></span>
+        <input type="text" id="input-name-1" maxlength="14" placeholder="Left Player">
+      </div>
+      <div class="name-input-row">
+        <span id="edit-ava-2"></span>
+        <input type="text" id="input-name-2" maxlength="14" placeholder="Top Player">
+      </div>
+      <div class="name-input-row">
+        <span id="edit-ava-3"></span>
+        <input type="text" id="input-name-3" maxlength="14" placeholder="Right Player">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="names-save-btn" style="flex:2">সেভ করুন</button>
+        <button class="alt" id="names-cancel-btn" style="flex:1">বাতিল</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coin Store (+) Modal (5 Packs: ₹10 to ₹500) -->
+  <div class="overlay hidden" id="coins-modal">
+    <div class="dialog settings-dialog" style="max-width:360px">
+      <h2 id="coins-modal-head">🪙 কয়েন স্টোর (Coin Store)</h2>
+      <p style="font-size:11.5px;color:#ffe89e;margin:0 0 8px" id="coins-modal-sub">আপনার বর্তমান ব্যালেন্স: <b id="modal-curr-coins">500</b> 🪙</p>
+      <div style="max-height:195px;overflow-y:auto;padding-right:2px;margin-bottom:6px">
+        <button class="coin-pack-btn" data-pack-coins="100" data-pack-price="10"><span>🪙 100 Coins</span><b>₹10</b></button>
+        <button class="coin-pack-btn" data-pack-coins="200" data-pack-price="20"><span>🪙 200 Coins</span><b>₹20</b></button>
+        <button class="coin-pack-btn" data-pack-coins="1000" data-pack-price="50"><span>💰 1,000 Coins</span><b>₹50</b></button>
+        <button class="coin-pack-btn" data-pack-coins="2000" data-pack-price="100"><span>💎 2,000 Coins</span><b>₹100</b></button>
+        <button class="coin-pack-btn" data-pack-coins="10000" data-pack-price="500"><span>👑 10,000 Coins</span><b>₹500</b></button>
+      </div>
+      <div id="store-notice" style="font-size:11px;color:#69f0ae;min-height:16px;margin-bottom:6px;font-weight:700"></div>
+      <button class="alt" id="coins-modal-close" style="width:100%">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- Exit Game Confirmation Modal (Yes / No) -->
+  <div class="overlay hidden" id="exit-modal" style="z-index:120">
+    <div class="dialog settings-dialog" style="max-width:340px">
+      <div style="font-size:34px;margin-bottom:4px">🚪</div>
+      <h2 id="exit-modal-head" style="margin:2px 0 8px">গেম থেকে বের হতে চান?</h2>
+      <p id="exit-modal-sub" style="font-size:12px;color:#ffe89e;margin:0 0 14px">আপনি কি নিশ্চিতভাবে খেলা বন্ধ করে বেরিয়ে যেতে চান?</p>
+      <div style="display:flex;gap:10px">
+        <button id="exit-yes-btn" style="flex:1;background:linear-gradient(180deg, #ff7043, #d84315);color:#fff;font-size:13px;padding:10px">হ্যাঁ (Yes)</button>
+        <button class="alt" id="exit-no-btn" style="flex:1;font-size:13px;padding:10px">না (No)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help (বাটন নির্দেশিকা) মোডাল -->
+  <div class="overlay hidden" id="help-modal">
+    <div class="dialog help-dialog">
+      <h2 id="help-head">❓ বাটনের কাজ ও খেলার নিয়ম (Help)</h2>
+      <div class="help-list" id="help-list"></div>
+      <button id="help-close" style="width:100%;margin-top:10px">বুঝেছি, বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- Settings মোডাল -->
+  <div class="overlay hidden" id="settings-modal">
+    <div class="dialog settings-dialog">
+      <h2 id="settings-head">⚙️ Settings (সেটিংস)</h2>
+      <div class="setting-row">
+        <span id="lbl-set-fs">স্ক্রিন মোড</span>
+        <button class="sound-btn" id="fs-btn">⛶ ফুলস্ক্রিন</button>
+      </div>
+      <div class="setting-row">
+        <span id="lbl-set-lang">ভাষা (Language)</span>
+        <select class="lang-select" id="lang-select" title="Language">
+          <option value="bn" selected>বাংলা</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span id="lbl-set-sound">গেম সাউন্ড</span>
+        <button class="sound-btn" id="sound-toggle">🔊 সাউন্ড</button>
+      </div>
+      <div class="setting-row">
+        <span id="lbl-set-music">🎵 Sidhu Moose Wala - 295</span>
+        <button class="sound-btn" id="music-toggle">🎵 চালু</button>
+      </div>
+      <button id="settings-close" style="width:100%;margin-top:8px">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- Landscape JUKI placement choice -->
+  <div class="overlay hidden" id="juki-choice-modal">
+    <div class="dialog juki-choice-dialog">
+      <div class="juki-logo">JUKI!</div>
+      <h2 id="juki-choice-title">JUKI কোন দিকে বসাবে?</h2>
+      <div id="juki-choice-options" class="juki-choice-options"></div>
+      <button id="juki-choice-cancel" class="alt" style="width:100%;margin-top:8px">বাতিল</button>
+    </div>
+  </div>
+
+  <!-- গোপন JUKI মোডাল -->
+  <div class="overlay hidden" id="joker-modal">
+    <div class="dialog">
+      <div class="juki-logo">JUKI!</div>
+      <h2 id="jokerhead">Tanmay-এর গোপন JUKI</h2>
+      <p id="jokertext" style="font-size:13px;line-height:1.45"></p>
+      <button id="jokerok" style="width:100%;margin-top:6px">বুঝেছি, খেলায় ফিরুন</button>
+    </div>
+  </div>
+
+  <!-- উইনার সেলিব্রেশন মোডাল -->
+  <div class="overlay hidden" id="win-modal">
+    <div class="dialog win-dialog">
+      <div class="trophy" id="win-cartoon">
+        <svg viewBox="0 0 100 105" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="100" rx="22" ry="4" fill="rgba(0,0,0,0.18)"/>
+          <path d="M42 74 L37 94" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
+          <path d="M58 74 L63 94" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="35" cy="95" rx="7" ry="4" fill="#d84315"/>
+          <ellipse cx="65" cy="95" rx="7" ry="4" fill="#d84315"/>
+          <rect x="35" y="48" width="30" height="28" rx="11" fill="#ff6f00" stroke="#4e2a14" stroke-width="2.5"/>
+          <path d="M45 48 L50 58 L55 48" fill="#ffe89e"/>
+          <path d="M36 53 Q21 44 23 30" fill="none" stroke="#ffcc80" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="23" cy="29" r="4.5" fill="#ffcc80" stroke="#4e2a14" stroke-width="1.5"/>
+          <path d="M64 53 Q77 45 75 31" fill="none" stroke="#ffcc80" stroke-width="6" stroke-linecap="round"/>
+          <g transform="translate(65, 6)">
+            <path d="M4 4 H20 V12 C20 18 16 21 12 21 C8 21 4 18 4 12 Z" fill="#ffd54f" stroke="#8d5500" stroke-width="2"/>
+            <path d="M4 7 H0 C0 12 2 14 4 14" fill="none" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 7 H24 C24 12 22 14 20 14" fill="none" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/>
+            <rect x="10" y="21" width="4" height="5" fill="#ffa000"/>
+            <rect x="6" y="26" width="12" height="3.5" rx="1.5" fill="#6d4c41"/>
+            <circle cx="12" cy="11" r="2.2" fill="#fff9c4"/>
+          </g>
+          <circle cx="50" cy="31" r="17" fill="#ffcc80" stroke="#4e2a14" stroke-width="2.5"/>
+          <path d="M33 28 C33 14 67 14 67 28 C63 21 55 19 50 22 C44 19 37 21 33 28 Z" fill="#212121"/>
+          <path d="M41 30 Q44 26 47 30" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M53 30 Q56 26 59 30" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="39" cy="35" r="3" fill="#ff8a80" opacity="0.7"/>
+          <circle cx="61" cy="35" r="3" fill="#ff8a80" opacity="0.7"/>
+          <path d="M43 37 Q50 45 57 37 Z" fill="#c62828" stroke="#4e2a14" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="juki-logo" style="font-size:18px" id="win-congrats">অভিনন্দন!</div>
+      <div class="winner-name" id="winner-name-text">Tanmay জিতেছে!</div>
+      <div class="coin-win-badge" id="winner-coins-text">+80 🪙 জিতেছে!</div>
+      <p id="winner-sub-text" style="font-size:12px;color:#444;margin:4px 0 6px">সব তাস শেষ করে দারুণ জয়!</p>
+      <div class="win-details hidden" id="win-details"></div>
+      <div class="win-actions-row">
+        <button id="win-restart">আবার নতুন খেলা (-20 🪙)</button>
+        <button class="alt" id="win-stop" style="border:1.5px solid #bcaaa4">খেলব না / বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const suits = ['♠', '♥', '♦', '♣'];
+const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+let playerNames = ['Tanmay', 'Sachin', 'Akash', 'Sumon'];
+
+try {
+  const savedNames = JSON.parse(localStorage.getItem('juki_player_names_v1'));
+  if (Array.isArray(savedNames) && savedNames.length === 4 && savedNames.every(n => typeof n === 'string' && n.trim().length > 0)) {
+    playerNames = savedNames.map(n => n.trim());
+  }
+} catch (e) {}
+
+function savePlayerNames() {
+  try {
+    localStorage.setItem('juki_player_names_v1', JSON.stringify(playerNames));
+  } catch (e) {}
+}
+
+// 4 Human Character SVGs (29 Card Game style illustrated human portraits)
+const HUMAN_AVATARS_SVG = [
+  // 0: User (Tanmay) - Stylish glasses & beard
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="32" fill="#e3f2fd"/>
+    <path d="M14 62 C14 48 50 48 50 62 Z" fill="#1565c0"/>
+    <rect x="27" y="38" width="10" height="10" rx="4" fill="#f5cba7"/>
+    <circle cx="32" cy="27" r="14" fill="#fad7a0"/>
+    <path d="M18 24 C18 11 46 11 46 24 C43 17 21 17 18 24 Z" fill="#1c2833"/>
+    <rect x="21" y="23" width="9" height="6" rx="2" fill="none" stroke="#1c2833" stroke-width="2"/>
+    <rect x="34" y="23" width="9" height="6" rx="2" fill="none" stroke="#1c2833" stroke-width="2"/>
+    <line x1="30" y1="26" x2="34" y2="26" stroke="#1c2833" stroke-width="2"/>
+    <circle cx="25.5" cy="26" r="1.5" fill="#1c2833"/>
+    <circle cx="38.5" cy="26" r="1.5" fill="#1c2833"/>
+    <path d="M23 32 Q32 41 41 32 Q38 39 32 39 Q26 39 23 32 Z" fill="#2c3e50"/>
+    <path d="M28 33 Q32 36 36 33" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+  // 1: Left (Sachin) - Sporty cap & friendly smile
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="32" fill="#fce4ec"/>
+    <path d="M14 62 C14 48 50 48 50 62 Z" fill="#c62828"/>
+    <rect x="27" y="38" width="10" height="10" rx="4" fill="#f0b27a"/>
+    <circle cx="32" cy="28" r="13.5" fill="#f5cba7"/>
+    <path d="M18 22 C18 11 46 11 46 22 Z" fill="#d84315"/>
+    <path d="M16 22 H49" stroke="#bf360c" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="27" cy="27" r="1.7" fill="#1a1a1a"/>
+    <circle cx="37" cy="27" r="1.7" fill="#1a1a1a"/>
+    <path d="M27 33 Q32 37 37 33" fill="none" stroke="#7b241c" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  // 2: Top (Akash) - Cool sunglasses & hoodie
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="32" fill="#e8f5e9"/>
+    <path d="M14 62 C14 48 50 48 50 62 Z" fill="#2e7d32"/>
+    <rect x="27" y="38" width="10" height="10" rx="4" fill="#e59866"/>
+    <circle cx="32" cy="27" r="14" fill="#f0b27a"/>
+    <path d="M18 23 C19 10 45 10 46 23 C41 16 23 16 18 23 Z" fill="#212121"/>
+    <rect x="20" y="23" width="10" height="6" rx="2" fill="#111"/>
+    <rect x="34" y="23" width="10" height="6" rx="2" fill="#111"/>
+    <line x1="30" y1="25" x2="34" y2="25" stroke="#111" stroke-width="2"/>
+    <path d="M27 34 Q32 37 37 34" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  // 3: Right (Sumon) - Headphones & cheerful grin
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="32" fill="#fff3e0"/>
+    <path d="M14 62 C14 48 50 48 50 62 Z" fill="#ef6c00"/>
+    <rect x="27" y="38" width="10" height="10" rx="4" fill="#f5cba7"/>
+    <path d="M16 28 C16 12 48 12 48 28" fill="none" stroke="#37474f" stroke-width="3.5"/>
+    <rect x="14" y="23" width="5" height="10" rx="2.5" fill="#ff8f00"/>
+    <rect x="45" y="23" width="5" height="10" rx="2.5" fill="#ff8f00"/>
+    <circle cx="32" cy="28" r="13.5" fill="#fad7a0"/>
+    <path d="M19 23 C21 13 43 13 45 23 C39 18 25 18 19 23 Z" fill="#263238"/>
+    <circle cx="27" cy="27" r="1.7" fill="#1a1a1a"/>
+    <circle cx="37" cy="27" r="1.7" fill="#1a1a1a"/>
+    <path d="M26 33 Q32 38 38 33" fill="none" stroke="#6d4c41" stroke-width="2" stroke-linecap="round"/>
+  </svg>`
+];
+
+const INITIAL_COINS = 500;
+let ENTRY_FEE = 20;
+let coins = [INITIAL_COINS, INITIAL_COINS, INITIAL_COINS, INITIAL_COINS];
+let potCoins = 0;
+// A match contains exactly 10 rounds. Wins are counted per player for this match.
+let matchRound = 1;
+let matchWins = [0, 0, 0, 0];
+let matchActive = false;
+let matchFinished = false;
+// Offline 64-player knockout tournament. Other tables are simulated; the user plays each reached stage.
+let tournamentActive = false;
+let tournamentRound = 0; // 1, 2, 3 (final)
+let tournamentPrize = 19200;
+let tournamentEntryPaid = false;
+let tournamentOpponentNames = [];
+
+function tournamentStatusText() {
+  return tournamentRound === 1 ? '🏆 Tournament · 1st Round · 64 → 16' : tournamentRound === 2 ? '🏆 Tournament · 2nd Round · 16 → 4' : '🏆 Tournament · FINAL · 4 Players';
+}
+function beginTournamentStage() {
+  matchActive = false;
+  matchFinished = false;
+  $('match-score').textContent = tournamentStatusText();
+  $('header-matchup').textContent = `${playerNames[0]} · ${tournamentStatusText()}`;
+  $('lobby-screen').classList.add('hidden');
+  gameInitialized = true;
+  start();
+}
+function finishTournament(won) {
+  tournamentActive = false;
+  tournamentRound = 0;
+  tournamentEntryPaid = false;
+  $('win-modal').classList.add('hidden');
+  $('lobby-screen').classList.remove('hidden');
+  if (won) {
+    coins[0] += tournamentPrize;
+    saveCoins();
+    showTournamentChampionCelebration();
+    status(`🏆 অভিনন্দন! তুমি ১৯,২০০ Coins জিতেছ!`);
+  } else {
+    status('টুর্নামেন্ট শেষ। পরেরবার আবার চেষ্টা করো!');
+  }
+}
+function showTournamentChampionCelebration() {
+  clearConfetti();
+  const layer = document.createElement('div');
+  layer.id = 'tournament-champion-celebration';
+  layer.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle,#8b1530ee,#160008f5);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffe082;text-align:center;padding:20px;';
+  layer.innerHTML = '<div style="font-size:76px;animation:trophyPop .8s ease-in-out infinite alternate">🏆</div><div style="font-size:clamp(25px,6vw,44px);font-weight:1000;text-shadow:0 3px 12px #000">TOURNAMENT CHAMPION!</div><div style="font-size:24px;margin:14px">+19,200 🪙</div><div style="font-size:17px;color:#fff">তুমি ৬৪ জনের টুর্নামেন্ট জিতেছ!</div><button id="tournament-celebration-close" style="margin-top:25px;padding:12px 28px;border-radius:25px;border:2px solid #ffe082;background:#ffb300;color:#3e1600;font-weight:900">CONTINUE</button>';
+  document.body.appendChild(layer);
+  const style=document.createElement('style'); style.textContent='@keyframes trophyPop{from{transform:scale(.9) rotate(-5deg)}to{transform:scale(1.12) rotate(5deg)}}'; document.head.appendChild(style);
+  for(let i=0;i<90;i++){const c=document.createElement('i');c.textContent=['🎉','✨','🪙','🎊'][i%4];c.style.cssText=`position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;font-style:normal;font-size:${14+Math.random()*22}px;animation:champFall ${2+Math.random()*3}s linear infinite`;layer.appendChild(c)}
+  const fall=document.createElement('style');fall.textContent='@keyframes champFall{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(110vh) rotate(500deg)}}';document.head.appendChild(fall);
+  $('tournament-celebration-close').onclick=()=>layer.remove();
+}
+function advanceTournamentAfterWin(winnerIndex) {
+  if (!tournamentActive) return false;
+  if (winnerIndex !== 0) { finishTournament(false); return true; }
+  if (tournamentRound === 1) {
+    tournamentRound = 2;
+    $('winner-name-text').textContent = '🎉 তুমি ২য় রাউন্ডে উঠেছ!';
+    $('winner-coins-text').textContent = '16 জনের মধ্যে তুমি সেরা ১৬-তে!';
+    $('winner-sub-text').textContent = 'পরের ম্যাচ জিতলে ফাইনালে যাবে।';
+    $('win-restart').textContent = '২য় রাউন্ড খেলো';
+    return true;
+  }
+  if (tournamentRound === 2) {
+    tournamentRound = 3;
+    $('winner-name-text').textContent = '🔥 তুমি ফাইনালে উঠেছ!';
+    $('winner-coins-text').textContent = 'শেষ লড়াই · ৪ জনের ফাইনাল';
+    $('winner-sub-text').textContent = 'ফাইনাল জিতলেই ১৯,২০০ Coins তোমার!';
+    $('win-restart').textContent = 'ফাইনাল খেলো';
+    return true;
+  }
+  finishTournament(true);
+  return true;
+}
+
+function updateMatchScore() {
+  const el = $('match-score');
+  if (!el) return;
+  const scoreText = playerNames.map((name, i) => `${name}: ${matchWins[i]}`).join(' | ');
+  el.textContent = `বাজি ${Math.min(matchRound, 10)}/10 · জয়: ${scoreText}`;
+}
+
+function getMatchSummary() {
+  const maxWins = Math.max(...matchWins);
+  const leaders = matchWins.map((w, i) => ({ w, i })).filter(x => x.w === maxWins);
+  const names = leaders.map(x => playerNames[x.i]).join(' ও ');
+  return `১০ বাজির ম্যাচ শেষ! ${names} ${leaders.length > 1 ? 'সমান জয় নিয়ে' : `${maxWins} বার জিতে`} শীর্ষে। মোট জয়: ${playerNames.map((n, i) => `${n} ${matchWins[i]}`).join(' · ')}`;
+}
+
+function startNextMatchRound() {
+  if (!matchActive || !finished) return;
+  if (matchRound >= 10) {
+    matchFinished = true;
+    $('win-modal').classList.add('hidden');
+    $('lobby-screen').classList.remove('hidden');
+    status(getMatchSummary());
+    matchActive = false;
+    return;
+  }
+  matchRound++;
+  updateMatchScore();
+  start();
+}
+
+try {
+  const savedCoins = JSON.parse(localStorage.getItem('juki_player_coins_v1'));
+  if (Array.isArray(savedCoins) && savedCoins.length === 4 && savedCoins.every(n => typeof n === 'number' && !isNaN(n))) {
+    coins = savedCoins;
+    for (let p = 1; p < 4; p++) {
+      if (coins[p] <= 0) coins[p] = INITIAL_COINS;
+    }
+  }
+} catch (e) {}
+
+function saveCoins() {
+  try {
+    localStorage.setItem('juki_player_coins_v1', JSON.stringify(coins));
+  } catch (e) {}
+  if ($('lobby-user-coins')) $('lobby-user-coins').textContent = coins[0];
+  if ($('modal-curr-coins')) $('modal-curr-coins').textContent = coins[0];
+}
+
+let currentLang = 'bn';
+
+const I18N = {
+  bn: {
+    youLabel: name => `${name} (আপনি)`,
+    deck: 'বান্ডিল',
+    discard: 'ফেলা তাস (খাওয়া)',
+    drawCards: 'তাস তুলুন',
+    endDeck: 'শেষ',
+    helpBtn: '❓ Help',
+    helpHead: '❓ বাটনের কাজ ও খেলার নিয়ম (Help)',
+    helpClose: 'বুঝেছি, বন্ধ করুন',
+    helpItems: [
+      { title: '1. DOWN / তাস নামাও', desc: 'হাতের ৩ বা তার বেশি মিলানো তাস (একই র‍্যাঙ্কের টেও অথবা একই স্যুটের পরপর লাইন) বেছে বোর্ডে নামানোর জন্য এটি চাপুন। সর্বোচ্চ ৮টি তাস DOWN করা যায়।' },
+      { title: '2. বোর্ডে তাস খাওয়াও', desc: 'নিজের DOWN করা হয়ে গেলে হাতের ১টি তাস বেছে বোর্ডে নামানো যেকোনো সেটের সাথে মেলাতে এটি চাপুন। খাওয়ানোর পর আরও তাস খাওয়াতে বা "পালা শেষ" করতে পারবেন।' },
+      { title: '3. তাস ফেলো (Auto Next Turn)', desc: 'বান্ডিল বা ফেলা তাস থেকে ১টি তাস তোলার পর হাতের ১টি বাড়তি তাস বেছে এটি চাপুন। তাস ফেললেই আপনার পালা শেষ হয়ে পরের প্লেয়ারের কাছে চাল চলে যাবে।' },
+      { title: '4. পালা শেষ', desc: 'তাস না টেনে কেবল DOWN দিলে, গোপন JUKI দেখলে বা বোর্ডে তাস খাওয়ালে আপনার কাজ শেষ হলে পরের প্লেয়ারকে চাল দিতে এটি চাপুন।' },
+      { title: '5. 🚪 Exit Game', desc: 'খেলার মাঝখানে যেকোনো সময় খেলা ছেড়ে হোম লবিতে ফিরে যেতে এটি চাপুন।' },
+      { title: '6. স্বয়ংক্রিয় JUKI প্রদর্শন', desc: 'প্রথমবার DOWN দেওয়ার পর খাওয়ানোর তাস থাকলে খাওয়ান, তারপর "পালা শেষ" বাটনে ক্লিক করলেই বোর্ডে বান্ডিলের পাশে খেলার গোপন JUKI কার্ড দেখিয়ে দেবে।' },
+      { title: '7. নতুন খেলা (-20 🪙)', desc: 'নতুন রাউন্ড শুরু করতে এটি চাপুন। প্রতি খেলায় ২০ কয়েন এন্ট্রি ফি কাটা হবে এবং বিজয়ী মোট ৮০ কয়েন জিতবে।' }
+    ],
+    settingsBtn: '⚙️ Settings',
+    settingsHead: '⚙️ Settings (সেটিংস)',
+    setFs: 'স্ক্রিন মোড',
+    setLang: 'ভাষা (Language)',
+    setSound: 'গেম সাউন্ড',
+    setMusic: '🎵 295 BGM (Sidhu Moose Wala)',
+    settingsClose: 'বন্ধ করুন',
+    potText: pot => `🏆 বোর্ড পট: 🪙 ${pot} (এন্ট্রি: ${ENTRY_FEE}/জন)`,
+    winCoinsBadge: pot => `🏆 মোট +${pot} 🪙 কয়েন জিতেছে!`,
+    fsEnter: '⛶ ফুলস্ক্রিন',
+    fsExit: '🗗 স্বাভাবিক',
+    soundOn: '🔊 চালু',
+    soundOff: '🔇 বন্ধ',
+    musicOn: '🎵 চালু',
+    musicOff: '🎵 বন্ধ',
+    showJuki: 'গোপন JUKI দেখুন',
+    jukiLockHint: 'JUKI: আগে DOWN করুন',
+    jukiHiddenByBotHint: name => `JUKI (${name} ঠিক করেছে): দেখতে আগে DOWN দিন`,
+    jukiUnlockHint: 'DOWN সম্পন্ন! খাওয়ানো হলে "পালা শেষ" চাপলেই JUKI দেখাবে',
+    jukiMyHint: r => `খেলার JUKI: ${r} (মোট ৪টি)`,
+    sortRank: 'র‍্যাঙ্ক সাজান',
+    sortSuit: 'স্যুট সাজান',
+    btnDown: 'DOWN / তাস নামাও',
+    btnFeed: 'বোর্ডে তাস খাওয়াও',
+    btnExit: '🚪 Exit Game',
+    exitModalHead: 'গেম থেকে বের হতে চান?',
+    exitModalSub: 'আপনি কি নিশ্চিতভাবে খেলা বন্ধ করে বেরিয়ে যেতে চান?',
+    exitYes: 'হ্যাঁ (Yes)',
+    exitNo: 'না (No)',
+    btnThrow: 'তাস ফেলো',
+    btnFinish: 'পালা শেষ',
+    btnRestart: `নতুন খেলা (-${ENTRY_FEE} 🪙)`,
+    cardsCount: n => `${n}টি তাস`,
+    playing: '● খেলছে',
+    downDone: (d, f) => `DOWN ✓ (${d}/8 · খাওয়ানো: ${f})`,
+    downPending: f => `DOWN বাকি (0/8 · খাওয়ানো: ${f})`,
+    noMeldsBot: 'নামানো তাস নেই',
+    noMeldsUser: name => `${name}-এর নামানো তাস এখানে দেখাবে (সর্বোচ্চ ৮টি)`,
+    kindSet: 'টেও',
+    kindSeq: 'লাইন',
+    recentTitle: 'সাম্প্রতিক চাল:',
+    startLog: (c, pot) => `নতুন খেলা শুরু (এন্ট্রি ${ENTRY_FEE} 🪙, পট <b>${pot} 🪙</b>)। খোলা তাস: <b>${c}</b>`,
+    startStatus: name => `${name}-এর পালা। আগে সাধারণ নিয়মে DOWN দিন, অথবা বান্ডিল/ফেলা তাস তুলুন।`,
+    jokerModalHead: name => `${name}-এর গোপন JUKI`,
+    jokerModalBody: (r, drawnLbl) => `বান্ডিল থেকে তোলা তাসটি হলো <b>${drawnLbl}</b>!<br>এর ঠিক পরের তাস অর্থাৎ যেকোনো স্যুটের <b>"${r}"</b> হলো আপনার গোপন <b>JUKI (জোকার)</b>।<br><br>এখন থেকে হাতের <b>${r}</b> কার্ডগুলো জোকার হিসেবে কাজ করবে।`,
+    jokerOk: 'বুঝেছি, খেলায় ফিরুন',
+    winCongrats: 'অভিনন্দন!',
+    winTitleUser: name => `${name} (আপনি) জিতেছেন!`,
+    winTitleBot: name => `${name} জিতেছে!`,
+    winSubUser: name => `অসাধারণ খেলেছেন ${name}! আপনার সব তাস সবার আগে শেষ হয়েছে।`,
+    winSubBot: name => `${name} সবার আগে নিজের সব তাস শেষ করে এই রাউন্ড জিতে নিয়েছে।`,
+    winHowHeader: name => `${name} যেভাবে সব তাস শেষ করল:`,
+    winVoiceUser: name => `অভিনন্দন ${name}! আপনি সব তাস শেষ করে জিতে গেছেন!`,
+    winVoiceBot: (name, how) => `${name} জিতে গেছে! ${how}`,
+    winStepPreDown: (cnt, kind, fedTxt) => `তাস না টেনেই ${cnt}টি তাসের ${kind} DOWN করেছে${fedTxt} এবং হাতের সব তাস শেষ করেছে।`,
+    winStepDrawDown: (cnt, kind, fedTxt, threw) => `বান্ডিল থেকে তাস তুলে ${cnt}টি তাসের ${kind} DOWN করেছে${fedTxt}${threw ? ` ও শেষে ${threw} ফেলে` : ''} সব তাস শেষ করেছে।`,
+    winStepFeedOnly: (fedTxt, threw) => `বোর্ডে ${fedTxt} খাওয়ানোর পর${threw ? ` ${threw} ফেলে` : ''} হাতের সব তাস শেষ করেছে।`,
+    winStepThrowLast: threw => `হাতের শেষ তাস ${threw} ফেলে জিতে গেছে।`,
+    winRestart: `আবার নতুন খেলা (-${ENTRY_FEE} 🪙)`,
+    winStop: 'খেলব না / বন্ধ করুন',
+    statusStopped: 'খেলা সমাপ্ত হয়েছে। আবার খেলতে চাইলে নিচের "নতুন খেলা" বাটনে ক্লিক করুন।',
+    errDownFirstJuki: 'আগে অন্তত একবার DOWN দিন! তারপরেই গোপন JUKI দেখতে পারবেন।',
+    errDownFirstFeed: 'আগে নিজের তাস DOWN করুন! DOWN না দিয়ে বোর্ডে তাস খাওয়ানো যাবে না।',
+    errAlreadyDrawn: 'আপনি ইতিমধ্যে তাস তুলেছেন। এখন ১টি তাস ফেলুন।',
+    errNoCardsLeft: 'বান্ডিল ও ফেলা তাস—দুটিই শেষ! নতুন খেলা শুরু করুন।',
+    errNoDiscard: 'টেবিলে কোনো ফেলা তাস নেই।',
+    errMustThrowAfterDraw: 'আপনি তাস তুলেছেন! এখন পালা শেষ করতে হলে অবশ্যই ১টি তাস ফেলতে হবে।',
+    errCannotSkipNow: 'তাস তোলার বা ফেলার পর আর Skip করা যাবে না!',
+    errThrowFirst: 'আগে ১টি তাস তুলুন, তারপর ফেলার জন্য ঠিক ১টি তাস বাছুন।',
+    errFinishNeedThrow: 'পালা শেষ বাটন কেবল তাস না টেনে DOWN দিলে বা বোর্ডে তাস খাওয়ালে চালু হয়। তাস তুললে সরাসরি ১টি তাস ফেলুন।',
+    errAteNoDown: 'যে রাউন্ডে বান্ডিল বা ফেলা তাস থেকে তাস তুলবেন, সেই রাউন্ডে DOWN দেওয়া যাবে না! ১টি তাস ফেলুন।',
+    errJukiViewedNoDown: 'এই রাউন্ডে গোপন JUKI দেখার পর আর নতুন তাস DOWN দেওয়া যাবে না! বোর্ডে তাস খাওয়াতে পারেন বা তাস ফেলুন/পালা শেষ করুন।',
+    errAfterThrow: 'তাস ফেলার পর আর নামানো বা খাওয়ানো যাবে না।',
+    errMin3: 'সর্বনিম্ন ৩টি তাস মিলিয়ে DOWN করতে হবে!',
+    errMax8Full: 'আপনি ইতিমধ্যে মোট ৮টি তাস DOWN নামিয়েছেন! আর DOWN নামানো যাবে না, হাতের বাকি তাস বোর্ডে খাওয়ান।',
+    errMax8Over: (a, r, n) => `মোট সর্বোচ্চ ৮টি তাস DOWN নামানো যাবে! আপনি ইতিমধ্যে ${a}টি নামিয়েছেন, আর মাত্র ${r}টি নামানো যেত (${n}টি নামানো যাবে না)।`,
+    errFirstDownNoJuki: 'প্রথম DOWN-এ সাধারণ ৩+ তাসের টেও বা লাইন মেলাতে হবে! (DOWN করার পর JUKI দেখতে পারবেন)',
+    errInvalidSet: 'সঠিক টেও বা লাইন হয়নি! (কিং-এর পর টেক্কা চলবে, তবে টেক্কার পর ২ চলবে না)',
+    errDuplicateSetRank: r => `বোর্ডে ইতিমধ্যে "${r}"-এর টেও নামানো হয়ে গেছে! একই র‍্যাঙ্কের দ্বিতীয় টেও নামানো যাবে না।`,
+    errRankCap4: r => `বোর্ডে ইতিমধ্যে ৪টি "${r}" (JUKI★ সহ) হয়ে গেছে! খেলায় ৪টির বেশি "${r}" থাকতে পারে না।`,
+    errSelect1Feed: 'খাওয়ানোর জন্য ঠিক ১টি তাস বাছুন।',
+    errCannotFeed: 'এই তাসটি বোর্ডের কোনো মিলে খাওয়ানো যাচ্ছে না (JUKI★-এর জায়গায় আসল তাস বসানো যাবে না)।',
+    errWrongMeldSel: 'আপনি যে সেটটি বেছে নিয়েছেন, সেখানে এই তাসটি খাওয়ানো যাবে না! সঠিক সেটে ক্লিক করুন।',
+    errMultiMeldSel: 'এই তাসটি একাধিক জায়গায় খাওয়ানো যাচ্ছে! আগে যে সেটে খাওয়াতে চান সেটিতে ক্লিক করুন।',
+    statusSkipped: name => `${name} এই পালা Skip করেছে। পরবর্তী প্লেয়ারের চাল আসছে...`,
+    statusDrewDeck: 'বান্ডিল থেকে তাস তুলেছেন। এই রাউন্ডে DOWN নয়; আগে থেকে DOWN থাকলে বোর্ডে খাওয়াতে পারেন, শেষে ১টি তাস ফেলুন।',
+    statusAteDiscard: c => `ফেলা তাস (${c}) খেয়েছেন! এই রাউন্ডে DOWN দেওয়া যাবে না—১টি তাস ফেলুন।`,
+    statusFirstDown: (tot, needThrow) => needThrow
+      ? `প্রথম DOWN সম্পন্ন (${tot}/8)! তাস টেনেছেন তাই এখন ১টি তাস ফেলুন।`
+      : `প্রথম DOWN সম্পন্ন (${tot}/8)! খাওয়ানোর তাস থাকলে খাওয়ান, নাহলে "পালা শেষ" চাপলেই JUKI দেখাবে।`,
+    statusDownMore: (tot, needThrow) => needThrow
+      ? `DOWN সম্পন্ন (${tot}/8)! তাস টেনেছেন তাই এখন ১টি তাস ফেলুন।`
+      : `DOWN সম্পন্ন (${tot}/8)! আরও খাওয়াতে পারেন বা "পালা শেষ" চাপুন।`,
+    statusFed: needThrow => needThrow
+      ? 'তাস খাওয়ানো হয়েছে! তাস টেনেছেন তাই এখন ১টি তাস ফেলুন।'
+      : 'তাস খাওয়ানো হয়েছে! আরও খাওয়াতে পারেন বা "পালা শেষ" চাপুন।',
+    statusThrew: 'তাস ফেলা হয়েছে। পরবর্তী প্লেয়ারের চাল আসছে...',
+    statusMeldPicked: (owner, kind) => `${owner}-এর ${kind} বেছে নিয়েছেন। এবার হাতের ১টি তাস বেছে "বোর্ডে তাস খাওয়াও" চাপুন।`,
+    statusYourTurnDowned: name => `${name}-এর পালা। তাস না টেনে DOWN/খাওয়াতে পারেন, অথবা বান্ডিল/ফেলা তাস তুলুন।`,
+    statusYourTurnInit: name => `${name}-এর পালা। তাস না টেনে DOWN দিন, অথবা বান্ডিল/ফেলা তাস তুলুন।`,
+    botThinking: name => `${name} খেলছে...`,
+    botDrewDeck: 'বান্ডিল থেকে তাস তুলেছে',
+    botAteDiscard: c => `ফেলা তাস <span class="highlight">${c}</span> খেয়েছে`,
+    botDowned: (cnt, kind) => `${cnt}টি তাসের ${kind} DOWN করেছে`,
+    botFed: c => `বোর্ডে <b>${c}</b> খাওয়াল`,
+    feedAnimText: (who, owner, card) => `${who} → ${owner}-এর বোর্ডে ${card} খাওয়াল!`,
+    botThrew: c => `<b>${c}</b> ফেলেছে`,
+    botStatusThrew: (name, ate, ateC, threwC) => `${name} ${ate ? `ফেলা তাস ${ateC} খেয়ে` : 'বান্ডিল থেকে তুলে'} ${threwC} ফেলেছে।`,
+    botStatusNoDraw: (name, kind) => `${name} তাস না টেনে ${kind} DOWN/খাইয়ে পালা শেষ করেছে।`,
+    deckExhausted: 'বান্ডিলের সব তাস শেষ! খেলা ড্র হয়েছে (এন্ট্রি কয়েন ফেরত দেওয়া হলো)।',
+    speechLang: 'bn-IN',
+    suits: { '♠': 'ইস্কাবনের', '♥': 'হরতনের', '♦': 'রুইতনের', '♣': 'চিড়িয়ার' },
+    ranks: { 'A': 'টেক্কা', '2': 'দুই', '3': 'তিন', '4': 'চার', '5': 'পাঁচ', '6': 'ছয়', '7': 'সাত', '8': 'আট', '9': 'নয়', '10': 'দশ', 'J': 'গোলাম', 'Q': 'বিবি', 'K': 'সাহেব' },
+    announceUser: (who, card) => `${who}, আপনি ফেলা তাস ${card} খেলেন`,
+    announceBot: (bot, card) => `${bot} ফেলা তাস ${card} খেলো`
+  },
+  en: {
+    youLabel: name => `${name} (You)`,
+    deck: 'Draw Pile',
+    discard: 'Discard (Eat)',
+    drawCards: 'Draw Card',
+    endDeck: 'Empty',
+    helpBtn: '❓ Help',
+    helpHead: '❓ Button Guide & Rules (Help)',
+    helpClose: 'Got it, Close',
+    helpItems: [
+      { title: '1. DOWN / Lay Meld', desc: 'Select 3 or more matching cards (a Set of same rank or a Run of consecutive cards in the same suit) and click to lay them on the board. Max 8 cards can be downed.' },
+      { title: '2. Feed Board', desc: 'After your first DOWN, select 1 card from your hand that fits any meld on the board and click to attach it. You can feed more or click "End Turn".' },
+      { title: '3. Discard Card (Auto Turn)', desc: 'After drawing 1 card, select 1 unwanted card and click to discard. Discarding automatically passes the turn to the next player.' },
+      { title: '4. End Turn', desc: 'Appears only when you view Secret JUKI, lay a DOWN, or feed cards to the board without drawing. Click it when done to pass the turn.' },
+      { title: '5. 🚪 Exit Game', desc: 'Click Exit Game at any time during a match to leave the table and return to the home lobby.' },
+      { title: '6. Secret JUKI', desc: 'Unlocks after your first DOWN. Click it to reveal the secret JUKI (Joker) rank for the current round.' },
+      { title: '7. New Game (-20 🪙)', desc: 'Starts a fresh round. Each player pays 20 coins entry fee, and the winner takes the entire 80-coin pot.' }
+    ],
+    settingsBtn: '⚙️ Settings',
+    settingsHead: '⚙️ Settings',
+    setFs: 'Screen Mode',
+    setLang: 'Language',
+    setSound: 'Game Sound',
+    setMusic: '🎵 295 BGM (Sidhu Moose Wala)',
+    settingsClose: 'Close',
+    potText: pot => `🏆 Table Pot: 🪙 ${pot} (Entry: ${ENTRY_FEE}/player)`,
+    winCoinsBadge: pot => `🏆 Won Total +${pot} 🪙 Coins!`,
+    fsEnter: '⛶ Fullscreen',
+    fsExit: '🗗 Normal',
+    soundOn: '🔊 On',
+    soundOff: '🔇 Off',
+    musicOn: '🎵 On',
+    musicOff: '🎵 Off',
+    showJuki: 'Secret JUKI',
+    jukiLockHint: 'JUKI: DOWN first',
+    jukiHiddenByBotHint: name => `JUKI (set by ${name}): DOWN first to view`,
+    jukiUnlockHint: 'DOWN done! Click "End Turn" to reveal JUKI',
+    jukiMyHint: r => `Game JUKI: ${r} (4 total)`,
+    sortRank: 'Sort Rank',
+    sortSuit: 'Sort Suit',
+    btnDown: 'DOWN / Lay Meld',
+    btnFeed: 'Feed Board',
+    btnExit: '🚪 Exit Game',
+    exitModalHead: 'Exit Game?',
+    exitModalSub: 'Are you sure you want to close and exit the game?',
+    exitYes: 'Yes',
+    exitNo: 'No',
+    btnThrow: 'Discard Card',
+    btnFinish: 'End Turn',
+    btnRestart: `New Game (-${ENTRY_FEE} 🪙)`,
+    cardsCount: n => `${n} cards`,
+    playing: '● Playing',
+    downDone: (d, f) => `DOWN ✓ (${d}/8 · Fed: ${f})`,
+    downPending: f => `No DOWN (0/8 · Fed: ${f})`,
+    noMeldsBot: 'No melds laid',
+    noMeldsUser: name => `${name}'s melds appear here (Max 8 cards)`,
+    kindSet: 'Set',
+    kindSeq: 'Run',
+    recentTitle: 'Recent Moves:',
+    startLog: (c, pot) => `New game started (Entry ${ENTRY_FEE} 🪙, Pot <b>${pot} 🪙</b>). Open card: <b>${c}</b>`,
+    startStatus: name => `${name}'s turn. Lay a DOWN meld, or draw 1 card.`,
+    jokerModalHead: name => `${name}'s Secret JUKI`,
+    jokerModalBody: (r, drawnLbl) => `Card drawn from deck is <b>${drawnLbl}</b>!<br>The next rank after it—any suit of <b>"${r}"</b>—is your secret <b>JUKI (Joker)</b>.<br><br>All <b>${r}</b> cards in your hand now act as Jokers.`,
+    jokerOk: 'Got it, back to game',
+    winCongrats: 'Congratulations!',
+    winTitleUser: name => `${name} (You) Won!`,
+    winTitleBot: name => `${name} Won!`,
+    winSubUser: name => `Great game ${name}! You emptied your hand first.`,
+    winSubBot: name => `${name} emptied all cards first and won this round.`,
+    winHowHeader: name => `How ${name} finished all cards:`,
+    winVoiceUser: name => `Congratulations ${name}! You finished all your cards and won!`,
+    winVoiceBot: (name, how) => `${name} has won the game! ${how}`,
+    winStepPreDown: (cnt, kind, fedTxt) => `DOWNED a ${cnt}-card ${kind} without drawing${fedTxt} and emptied all cards.`,
+    winStepDrawDown: (cnt, kind, fedTxt, threw) => `Drew a card, DOWNED a ${cnt}-card ${kind}${fedTxt}${threw ? ` and discarded ${threw}` : ''} to finish all cards.`,
+    winStepFeedOnly: (fedTxt, threw) => `Fed ${fedTxt} to the board${threw ? ` and discarded ${threw}` : ''} to finish all cards.`,
+    winStepThrowLast: threw => `Discarded the final card ${threw} to win.`,
+    winRestart: `Play Again (-${ENTRY_FEE} 🪙)`,
+    winStop: "Don't Play / Close",
+    statusStopped: 'Game ended. Click "New Game" at the bottom whenever you want to play again.',
+    errDownFirstJuki: 'Lay at least one DOWN meld first to unlock your secret JUKI!',
+    errDownFirstFeed: 'Lay your own DOWN meld first! You cannot feed cards to the board without DOWNing first.',
+    errAlreadyDrawn: 'You already drew a card. Now discard 1 card.',
+    errNoCardsLeft: 'Both draw and discard piles are empty! Start a new game.',
+    errNoDiscard: 'No card in discard pile.',
+    errMustThrowAfterDraw: 'You drew a card! You MUST discard 1 card.',
+    errCannotSkipNow: 'Cannot skip after drawing or discarding!',
+    errThrowFirst: 'Draw 1 card first, then select 1 card to discard.',
+    errFinishNeedThrow: 'End Turn is only used after DOWNing or feeding without drawing.',
+    errAteNoDown: 'You cannot DOWN in the same turn you draw from the deck or discard pile! Discard 1 card.',
+    errJukiViewedNoDown: 'You cannot DOWN in this turn after viewing Secret JUKI! You may still feed cards to the board, discard, or end turn.',
+    errAfterThrow: 'Cannot DOWN or feed after discarding.',
+    errMin3: 'Select at least 3 matching cards to DOWN!',
+    errMax8Full: 'You have already downed 8 cards! Feed your remaining cards to the board.',
+    errMax8Over: (a, r, n) => `Max 8 cards can be downed! You already downed ${a}, only ${r} more allowed (cannot down ${n}).`,
+    errFirstDownNoJuki: 'First DOWN must be a natural 3+ card Set or Run! (JUKI unlocks after first DOWN)',
+    errInvalidSet: 'Invalid Set or Run! (Q-K-A is valid, but 2 cannot follow A)',
+    errDuplicateSetRank: r => `A Set of "${r}" is already on the board! Cannot lay a second Set of the same rank.`,
+    errRankCap4: r => `All 4 "${r}" cards (including JUKI★) are already on the board! Cannot exceed 4.`,
+    errSelect1Feed: 'Select exactly 1 card to feed.',
+    errCannotFeed: 'This card cannot be fed to any meld on the board (JUKI★ slots are locked).',
+    errWrongMeldSel: 'This card does not fit the selected meld! Click a highlighted valid meld.',
+    errMultiMeldSel: 'Multiple melds accept this card! Click the target meld on the board first.',
+    statusSkipped: name => `${name} skipped this turn. Passing turn...`,
+    statusDrewDeck: 'Drew from deck. DOWN/feed if possible, then discard 1 card (auto passes turn).',
+    statusAteDiscard: c => `Ate discard (${c})! Cannot DOWN this turn—discard 1 card.`,
+    statusFirstDown: (tot, needThrow) => needThrow
+      ? `First DOWN complete (${tot}/8)! Since you drew a card, discard 1 card now.`
+      : `First DOWN complete (${tot}/8)! Feed cards if any, then click "End Turn" to reveal JUKI.`,
+    statusDownMore: (tot, needThrow) => needThrow
+      ? `DOWN complete (${tot}/8)! Since you drew a card, discard 1 card now.`
+      : `DOWN complete (${tot}/8)! Feed more cards or click "End Turn".`,
+    statusFed: needThrow => needThrow
+      ? 'Card fed! Since you drew a card, discard 1 card now.'
+      : 'Card fed! Feed more cards or click "End Turn".',
+    statusThrew: 'Card discarded. Passing turn to next player...',
+    statusMeldPicked: (owner, kind) => `Selected ${owner}'s ${kind}. Now pick 1 card from hand and click "Feed Board".`,
+    statusYourTurnDowned: name => `${name}'s turn. DOWN/feed, or draw 1 card.`,
+    statusYourTurnInit: name => `${name}'s turn. DOWN without drawing, or draw 1 card.`,
+    botThinking: name => `${name} is thinking...`,
+    botDrewDeck: 'drew from deck',
+    botAteDiscard: c => `ate discard <span class="highlight">${c}</span>`,
+    botDowned: (cnt, kind) => `DOWNED ${cnt}-card ${kind}`,
+    botFed: c => `fed <b>${c}</b>`,
+    feedAnimText: (who, owner, card) => `${who} fed ${card} to ${owner}'s meld!`,
+    botThrew: c => `discarded <b>${c}</b>`,
+    botStatusThrew: (name, ate, ateC, threwC) => `${name} ${ate ? `ate ${ateC}` : 'drew a card'} and discarded ${threwC}.`,
+    botStatusNoDraw: (name, kind) => `${name} DOWNED/fed ${kind} without drawing and ended turn.`,
+    deckExhausted: 'All cards exhausted! Game drawn (Entry coins refunded).',
+    speechLang: 'en-IN',
+    suits: { '♠': 'Spades', '♥': 'Hearts', '♦': 'Diamonds', '♣': 'Clubs' },
+    ranks: { 'A': 'Ace', '2': 'Two', '3': 'Three', '4': 'Four', '5': 'Five', '6': 'Six', '7': 'Seven', '8': 'Eight', '9': 'Nine', '10': 'Ten', 'J': 'Jack', 'Q': 'Queen', 'K': 'King' },
+    announceUser: (who, card) => `${who}, you ate ${card}`,
+    announceBot: (bot, card) => `${bot} ate discard ${card}`
+  },
+  hi: {
+    youLabel: name => `${name} (आप)`,
+    deck: 'गड्डी',
+    discard: 'फेंका पत्ता (खाएं)',
+    drawCards: 'पत्ता उठाएं',
+    endDeck: 'खत्म',
+    helpBtn: '❓ Help',
+    helpHead: '❓ बटन के काम और नियम (Help)',
+    helpClose: 'समझ गया, बंद करें',
+    helpItems: [
+      { title: '1. DOWN / पत्ता उतारें', desc: 'हाथ के 3 या अधिक मिलते पत्ते (एक ही रैंक का ट्रेल या एक ही सूट की लगातार लाइन) चुनकर बोर्ड पर उतारने के लिए दबाएं। अधिकतम 8 पत्ते DOWN हो सकते हैं।' },
+      { title: '2. बोर्ड पर खिलाएं', desc: 'अपना DOWN होने के बाद हाथ का 1 पत्ता चुनकर बोर्ड के किसी सेट से मिलाने के लिए दबाएं। खिलाने के बाद और पत्ते खिलाएं या "बारी खत्म" दबाएं।' },
+      { title: '3. पत्ता फेंकें (Auto Next Turn)', desc: 'गड्डी या फेंके पत्ते से 1 पत्ता उठाने के बाद हाथ का 1 पत्ता चुनकर इसे दबाएं। पत्ता फेंकते ही आपकी बारी अपने आप अगले खिलाड़ी को चली जाएगी।' },
+      { title: '4. बारी खत्म', desc: 'यह बटन केवल तब काम करेगा जब आप बिना पत्ता उठाए JUKI देखें, DOWN दें या बोर्ड पर पत्ता खिलाएं। काम पूरा होने पर इसे दबाकर बारी आगे बढ़ाएं।' },
+      { title: '5. 🚪 Exit Game', desc: 'खेल के बीच में कभी भी खेल छोड़कर होम लॉबी में वापस जाने के लिए इसे दबाएं।' },
+      { title: '6. गुप्त JUKI देखें', desc: 'पहला DOWN करने के बाद यह बटन खुलता है। इसे दबाकर खेल का गुप्त JUKI (जोकर) पत्ता देख सकते हैं।' },
+      { title: '7. नया खेल (-20 🪙)', desc: 'नया राउंड शुरू करने के लिए दबाएं। हर खेल में 20 कॉइन्स एंट्री लगेगी और जीतने वाले को कुल 80 कॉइन्स मिलेंगे।' }
+    ],
+    settingsBtn: '⚙️ Settings',
+    settingsHead: '⚙️ Settings (सेटिंग्स)',
+    setFs: 'स्क्रीन मोड',
+    setLang: 'भाषा (Language)',
+    setSound: 'गेम आवाज़',
+    setMusic: '🎵 295 BGM (Sidhu Moose Wala)',
+    settingsClose: 'बंद करें',
+    potText: pot => `🏆 बोर्ड पॉट: 🪙 ${pot} (एंट्री: ${ENTRY_FEE}/खिलाड़ी)`,
+    winCoinsBadge: pot => `🏆 कुल +${pot} 🪙 कॉइन्स जीते!`,
+    fsEnter: '⛶ फुलस्क्रीन',
+    fsExit: '🗗 सामान्य',
+    soundOn: '🔊 चालू',
+    soundOff: '🔇 बंद',
+    musicOn: '🎵 चालू',
+    musicOff: '🎵 बंद',
+    showJuki: 'गुप्त JUKI देखें',
+    jukiLockHint: 'JUKI: पहले DOWN करें',
+    jukiHiddenByBotHint: name => `JUKI (${name} ने तय किया): देखने के लिए पहले DOWN करें`,
+    jukiUnlockHint: 'DOWN पूरा! JUKI देखने के लिए "बारी खत्म" दबाएं',
+    jukiMyHint: r => `खेल का JUKI: ${r} (कुल 4)`,
+    sortRank: 'रैंक सजाएं',
+    sortSuit: 'सूट सजाएं',
+    btnDown: 'DOWN / पत्ता उतारें',
+    btnFeed: 'बोर्ड पर खिलाएं',
+    btnExit: '🚪 Exit Game',
+    exitModalHead: 'गेम से बाहर निकलें?',
+    exitModalSub: 'क्या आप वाकई खेल बंद करके बाहर निकलना चाहते हैं?',
+    exitYes: 'हाँ (Yes)',
+    exitNo: 'नहीं (No)',
+    btnThrow: 'पत्ता फेंकें',
+    btnFinish: 'बारी खत्म',
+    btnRestart: `नया खेल (-${ENTRY_FEE} 🪙)`,
+    cardsCount: n => `${n} पत्ते`,
+    playing: '● खेल रहा है',
+    downDone: (d, f) => `DOWN ✓ (${d}/8 · खिलाए: ${f})`,
+    downPending: f => `DOWN बाकी (0/8 · खिलाए: ${f})`,
+    noMeldsBot: 'कोई पत्ता नहीं उतारा',
+    noMeldsUser: name => `${name} के उतारे पत्ते यहाँ दिखेंगे (अधिकतम 8)`,
+    kindSet: 'ट्रेल',
+    kindSeq: 'लाइन',
+    recentTitle: 'हाल की चालें:',
+    startLog: (c, pot) => `नया खेल शुरू (एंट्री ${ENTRY_FEE} 🪙, पॉट <b>${pot} 🪙</b>)। खुला पत्ता: <b>${c}</b>`,
+    startStatus: name => `${name} की बारी। DOWN दें, या गड्डी/फेंका पत्ता उठाएं।`,
+    jokerModalHead: name => `${name} का गुप्त JUKI`,
+    jokerModalBody: (r, drawnLbl) => `गड्डी से निकला पत्ता <b>${drawnLbl}</b> है!<br>इसके ठीक बाद वाला पत्ता यानी किसी भी सूट का <b>"${r}"</b> आपका गुप्त <b>JUKI (जोकर)</b> है।<br><br>अब हाथ के <b>${r}</b> पत्ते जोकर की तरह काम करेंगे।`,
+    jokerOk: 'समझ गया, खेल में लौटें',
+    winCongrats: 'बधाई हो!',
+    winTitleUser: name => `${name} (आप) जीत गए!`,
+    winTitleBot: name => `${name} जीत गया!`,
+    winSubUser: name => `शानदार खेले ${name}! आपके सभी पत्ते सबसे पहले खत्म हुए।`,
+    winSubBot: name => `${name} ने सबसे पहले अपने सभी पत्ते खत्म कर यह राउंड जीत लिया।`,
+    winHowHeader: name => `${name} ने ऐसे सभी पत्ते खत्म किए:`,
+    winVoiceUser: name => `बधाई हो ${name}! आपने सभी पत्ते खत्म कर जीत हासिल की!`,
+    winVoiceBot: (name, how) => `${name} जीत गया! ${how}`,
+    winStepPreDown: (cnt, kind, fedTxt) => `बिना पत्ता उठाए ${cnt} पत्तों का ${kind} DOWN किया${fedTxt} और सभी पत्ते खत्म किए।`,
+    winStepDrawDown: (cnt, kind, fedTxt, threw) => `पत्ता उठाकर ${cnt} पत्तों का ${kind} DOWN किया${fedTxt}${threw ? ` और अंत में ${threw} फेंककर` : ''} सभी पत्ते खत्म किए।`,
+    winStepFeedOnly: (fedTxt, threw) => `बोर्ड पर ${fedTxt} खिलाने के बाद${threw ? ` ${threw} फेंककर` : ''} सभी पत्ते खत्म किए।`,
+    winStepThrowLast: threw => `हाथ का आखिरी पत्ता ${threw} फेंककर जीत गया।`,
+    winRestart: `फिर से नया खेल (-${ENTRY_FEE} 🪙)`,
+    winStop: 'नहीं खेलना / बंद करें',
+    statusStopped: 'खेल समाप्त हो गया है। दोबारा खेलने के लिए नीचे "नया खेल" दबाएं।',
+    errDownFirstJuki: 'पहले कम से कम एक बार DOWN दें! तभी गुप्त JUKI देख पाएंगे।',
+    errDownFirstFeed: 'पहले अपने पत्ते DOWN करें! DOWN किए बिना बोर्ड पर पत्ता नहीं खिला सकते।',
+    errAlreadyDrawn: 'आप पहले ही पत्ता उठा चुके हैं। अब 1 पत्ता फेंकें।',
+    errNoCardsLeft: 'गड्डी और फेंके पत्ते—दोनों खत्म! नया खेल शुरू करें।',
+    errNoDiscard: 'टेबल पर कोई फेंका पत्ता नहीं है।',
+    errMustThrowAfterDraw: 'आपने पत्ता उठाया है! अब 1 पत्ता फेंकें।',
+    errCannotSkipNow: 'पत्ता उठाने या फेंकने के बाद Skip नहीं कर सकते!',
+    errThrowFirst: 'पहले 1 पत्ता उठाएं, फिर फेंकने के लिए 1 पत्ता चुनें।',
+    errFinishNeedThrow: 'बारी खत्म बटन केवल बिना पत्ता उठाए DOWN देने या पत्ता खिलाने पर सक्रिय होता है। पत्ता उठाया है तो सीधे 1 पत्ता फेंकें।',
+    errAteNoDown: 'जिस राउंड में गड्डी या फेंके पत्ते से पत्ता उठाएंगे, उस राउंड में DOWN नहीं दे सकते! 1 पत्ता फेंकें।',
+    errJukiViewedNoDown: 'इस राउंड में गुप्त JUKI देखने के बाद और DOWN नहीं दे सकते! बोर्ड पर पत्ता खिला सकते हैं या पत्ता फेंकें/बारी खत्म करें।',
+    errAfterThrow: 'पत्ता फेंकने के बाद उतार या खिला नहीं सकते।',
+    errMin3: 'कम से कम 3 पत्ते मिलाकर DOWN करना होगा!',
+    errMax8Full: 'आप पहले ही कुल 8 पत्ते DOWN कर चुके हैं! अब बाकी पत्ते बोर्ड पर खिलाएं।',
+    errMax8Over: (a, r, n) => `कुल अधिकतम 8 पत्ते ही DOWN हो सकते हैं! आपने ${a} उतारे हैं, केवल ${r} और उतर सकते हैं (${n} नहीं)।`,
+    errFirstDownNoJuki: 'पहले DOWN में बिना JUKI के 3+ पत्तों का ट्रेल या लाइन बनाना होगा!',
+    errInvalidSet: 'सही ट्रेल या लाइन नहीं बनी! (किंग के बाद इक्का चलेगा, पर इक्के के बाद 2 नहीं)',
+    errDuplicateSetRank: r => `बोर्ड पर पहले से "${r}" का ट्रेल उतर चुका है! एक ही रैंक का दूसरा ट्रेल नहीं उतर सकता।`,
+    errRankCap4: r => `बोर्ड पर पहले ही 4 "${r}" (JUKI★ सहित) पूरे हो चुके हैं! 4 से ज़्यादा नहीं हो सकते।`,
+    errSelect1Feed: 'खिलाने के लिए ठीक 1 पत्ता चुनें।',
+    errCannotFeed: 'यह पत्ता बोर्ड के किसी सेट में नहीं लग सकता (JUKI★ की जगह असली पत्ता नहीं लगेगा)।',
+    errWrongMeldSel: 'चुने हुए सेट में यह पत्ता नहीं लगेगा! सही सेट पर क्लिक करें।',
+    errMultiMeldSel: 'यह पत्ता एक से ज़्यादा जगह लग सकता है! पहले बोर्ड के उस सेट पर क्लिक करें जहाँ खिलाना है।',
+    statusSkipped: name => `${name} ने यह बारी Skip की। अगले खिलाड़ी की बारी...`,
+    statusDrewDeck: 'गड्डी से पत्ता उठाया। मिलान हो तो DOWN/खिलाएं और अंत में 1 पत्ता फेंकें (फेंकते ही अगली बारी)।',
+    statusAteDiscard: c => `फेंका पत्ता (${c}) खाया! इस राउंड में DOWN नहीं दे सकते—1 पत्ता फेंकें।`,
+    statusFirstDown: (tot, needThrow) => needThrow
+      ? `पहला DOWN पूरा (${tot}/8)! पत्ता उठाया है इसलिए अब 1 पत्ता फेंकें।`
+      : `पहला DOWN पूरा (${tot}/8)! पत्ते खिलाएं या "बारी खत्म" दबाकर JUKI देखें।`,
+    statusDownMore: (tot, needThrow) => needThrow
+      ? `DOWN पूरा (${tot}/8)! पत्ता उठाया है इसलिए अब 1 पत्ता फेंकें।`
+      : `DOWN पूरा (${tot}/8)! और खिलाएं या "बारी खत्म" दबाएं।`,
+    statusFed: needThrow => needThrow
+      ? 'पत्ता खिला दिया! पत्ता उठाया है इसलिए अब 1 पत्ता फेंकें।'
+      : 'पत्ता खिला दिया! और खिलाएं या "बारी खत्म" दबाएं।',
+    statusThrew: 'पत्ता फेंक दिया। अगले खिलाड़ी की बारी आ रही है...',
+    statusMeldPicked: (owner, kind) => `${owner} का ${kind} चुना। अब हाथ से 1 पत्ता चुनकर "बोर्ड पर खिलाएं" दबाएं।`,
+    statusYourTurnDowned: name => `${name} की बारी। बिना उठाए DOWN/खिलाएं, या गड्डी/फेंका पत्ता उठाएं।`,
+    statusYourTurnInit: name => `${name} की बारी। DOWN दें, या गड्डी/फेंका पत्ता उठाएं।`,
+    botThinking: name => `${name} सोच रहा है...`,
+    botDrewDeck: 'गड्डी से पत्ता उठाया',
+    botAteDiscard: c => `फेंका पत्ता <span class="highlight">${c}</span> खाया`,
+    botDowned: (cnt, kind) => `${cnt} पत्तों का ${kind} DOWN किया`,
+    botFed: c => `बोर्ड पर <b>${c}</b> खिलाया`,
+    feedAnimText: (who, owner, card) => `${who} ने ${owner} के सेट पर ${card} खिलाया!`,
+    botThrew: c => `<b>${c}</b> फेंका`,
+    botStatusThrew: (name, ate, ateC, threwC) => `${name} ने ${ate ? `फेंका पत्ता ${ateC} खाकर` : 'गड्डी से उठाकर'} ${threwC} फेंका।`,
+    botStatusNoDraw: (name, kind) => `${name} ने बिना पत्ता उठाए ${kind} DOWN/खिलाकर बारी खत्म की।`,
+    deckExhausted: 'गड्डी के सभी पत्ते खत्म! खेल ड्रॉ हुआ (एंट्री कॉइन्स वापस कर दिए गए)।',
+    speechLang: 'hi-IN',
+    suits: { '♠': 'हुकुम का', '♥': 'पान का', '♦': 'ईंट का', '♣': 'चिड़ी का' },
+    ranks: { 'A': 'इक्का', '2': 'दुग्गी', '3': 'तिग्गी', '4': 'चौका', '5': 'पंजा', '6': 'छक्का', '7': 'सत्ता', '8': 'अट्ठा', '9': 'नहला', '10': 'दहला', 'J': 'गुलाम', 'Q': 'बेगम', 'K': 'बादशाह' },
+    announceUser: (who, card) => `${who}, आपने फेंका पत्ता ${card} खाया`,
+    announceBot: (bot, card) => `${bot} ने फेंका पत्ता ${card} खाया`
+  }
+};
+
+function t(key, ...args) {
+  const val = I18N[currentLang][key];
+  return typeof val === 'function' ? val(...args) : val;
+}
+
+const $ = id => document.getElementById(id);
+
+/* ================= SYNC PLAYER NAMES & HUMAN AVATARS ================= */
+function syncPlayerNamesAndAvatars() {
+  for (let p = 0; p < 4; p++) {
+    const svg = HUMAN_AVATARS_SVG[p];
+    const lobbyAva = $('lobby-ava-' + p);
+    if (lobbyAva) {
+      const badge = lobbyAva.querySelector('.edit-name-badge');
+      lobbyAva.innerHTML = svg;
+      if (badge) lobbyAva.appendChild(badge);
+    }
+    const gameAva = $('game-ava-' + p);
+    if (gameAva) gameAva.innerHTML = svg;
+
+    const editAva = $('edit-ava-' + p);
+    if (editAva) editAva.innerHTML = `<span class="avatar" style="width:28px;height:28px">${svg}</span>`;
+
+    const lobbyName = $('lobby-name-' + p);
+    if (lobbyName) lobbyName.textContent = playerNames[p];
+
+    if (p > 0 && $('game-name-' + p)) {
+      $('game-name-' + p).textContent = playerNames[p];
+    }
+  }
+  if ($('lbl-you')) $('lbl-you').textContent = t('youLabel', playerNames[0]);
+  if ($('header-matchup')) {
+    $('header-matchup').textContent = `${playerNames[0]} vs ${playerNames[1]} · ${playerNames[2]} · ${playerNames[3]}`;
+  }
+  if ($('lobby-user-coins')) $('lobby-user-coins').textContent = coins[0];
+}
+
+/* ================= DAILY LOGIN BONUS SYSTEM (50 x 6 Days + Sunday 200) ================= */
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getDailyState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('juki_daily_bonus_v1'));
+    if (raw && typeof raw === 'object') return raw;
+  } catch (e) {}
+  return { lastClaimDate: '', streak6: 0 };
+}
+
+function saveDailyState(st) {
+  try {
+    localStorage.setItem('juki_daily_bonus_v1', JSON.stringify(st));
+  } catch (e) {}
+}
+
+function getTodayRewardInfo() {
+  const d = new Date();
+  const isSunday = (d.getDay() === 0);
+  const st = getDailyState();
+  const todayStr = getTodayKey();
+  const alreadyClaimed = (st.lastClaimDate === todayStr);
+  const amount = isSunday ? 200 : 50;
+  return { isSunday, amount, alreadyClaimed, streak6: st.streak6 || 0 };
+}
+
+function openDailyBonusModal(autoMode = false) {
+  const info = getTodayRewardInfo();
+  if (autoMode && info.alreadyClaimed) return;
+
+  const grid6 = $('daily-grid-6');
+  const dayNames = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6'];
+  const activeIdx = info.isSunday ? -1 : (info.streak6 % 6);
+
+  grid6.innerHTML = dayNames.map((dn, idx) => {
+    const isTodayBox = (!info.isSunday && idx === activeIdx && !info.alreadyClaimed);
+    const isClaimedBox = (!info.isSunday && (idx < activeIdx || (idx === activeIdx && info.alreadyClaimed)));
+    return `
+      <div class="day-box ${isTodayBox ? 'today' : ''} ${isClaimedBox ? 'claimed' : ''}">
+        <span class="d-lbl">${isTodayBox ? 'TODAY' : dn}</span>
+        <span class="d-coin">🪙</span>
+        <span class="d-amt">+50</span>
+      </div>
+    `;
+  }).join('');
+
+  const sunBox = $('sunday-box');
+  sunBox.classList.remove('today', 'claimed');
+  if (info.isSunday && !info.alreadyClaimed) sunBox.classList.add('today');
+  else if (info.isSunday && info.alreadyClaimed) sunBox.classList.add('claimed');
+
+  const claimBtn = $('daily-claim-btn');
+  if (info.alreadyClaimed) {
+    claimBtn.disabled = true;
+    claimBtn.textContent = currentLang === 'bn' ? 'আজকের বোনাস নেওয়া হয়েছে ✓' : (currentLang === 'hi' ? 'आज का बोनस ले लिया ✓' : 'Claimed Today ✓');
+  } else {
+    claimBtn.disabled = false;
+    claimBtn.textContent = currentLang === 'bn'
+      ? `Claim Reward (+${info.amount} 🪙)`
+      : (currentLang === 'hi' ? `बोनस लें (+${info.amount} 🪙)` : `Claim Reward (+${info.amount} 🪙)`);
+  }
+
+  $('daily-modal').classList.remove('hidden');
+}
+
+$('daily-claim-btn').onclick = () => {
+  const info = getTodayRewardInfo();
+  if (info.alreadyClaimed) return;
+  const st = getDailyState();
+  st.lastClaimDate = getTodayKey();
+  if (!info.isSunday) {
+    st.streak6 = ((st.streak6 || 0) + 1) % 6;
+  }
+  saveDailyState(st);
+
+  coins[0] += info.amount;
+  saveCoins();
+  playSound('win');
+  spawnConfetti();
+  setTimeout(clearConfetti, 2200);
+  render();
+  openDailyBonusModal(false);
+};
+
+$('daily-close-btn').onclick = () => {
+  playSound('select');
+  $('daily-modal').classList.add('hidden');
+};
+$('lobby-daily-btn').onclick = () => {
+  playSound('select');
+  openDailyBonusModal(false);
+};
+
+/* ================= EDIT PLAYER NAMES MODAL ================= */
+function openNamesModal() {
+  for (let p = 0; p < 4; p++) {
+    $('input-name-' + p).value = playerNames[p];
+  }
+  $('names-modal').classList.remove('hidden');
+}
+document.querySelectorAll('[data-edit-p]').forEach(el => {
+  el.onclick = () => {
+    playSound('select');
+    openNamesModal();
+  };
+});
+$('lobby-edit-names-btn').onclick = () => {
+  playSound('select');
+  openNamesModal();
+};
+$('names-save-btn').onclick = () => {
+  for (let p = 0; p < 4; p++) {
+    const val = $('input-name-' + p).value.trim();
+    if (val) playerNames[p] = val;
+  }
+  savePlayerNames();
+  syncPlayerNamesAndAvatars();
+  render();
+  playSound('down');
+  $('names-modal').classList.add('hidden');
+};
+$('names-cancel-btn').onclick = () => {
+  playSound('select');
+  $('names-modal').classList.add('hidden');
+};
+
+/* ================= COIN STORE (+) MODAL ================= */
+function openCoinsModal() {
+  $('modal-curr-coins').textContent = coins[0];
+  if ($('store-notice')) $('store-notice').textContent = '';
+  $('coins-modal').classList.remove('hidden');
+}
+$('lobby-add-coins').onclick = () => {
+  playSound('select');
+  openCoinsModal();
+};
+$('game-add-coins').onclick = (e) => {
+  e.stopPropagation();
+  playSound('select');
+  openCoinsModal();
+};
+document.querySelectorAll('[data-pack-coins]').forEach(btn => {
+  btn.onclick = () => {
+    const packCoins = btn.dataset.packCoins;
+    const packPrice = btn.dataset.packPrice;
+    playSound('select');
+    const msg = currentLang === 'bn'
+      ? `₹${packPrice}-এ ${packCoins} Coins প্যাক সিলেক্ট হয়েছে (পেমেন্ট গেটওয়ে শীঘ্রই যুক্ত হবে)।`
+      : (currentLang === 'hi'
+        ? `₹${packPrice} में ${packCoins} Coins पैक चुना गया (पेमेंट गेटवे जल्द जुड़ेगा)।`
+        : `Selected ${packCoins} Coins for ₹${packPrice} (Payment gateway coming soon).`);
+    if ($('store-notice')) $('store-notice').textContent = msg;
+  };
+});
+$('coins-modal-close').onclick = () => {
+  playSound('select');
+  $('coins-modal').classList.add('hidden');
+};
+
+/* ================= LOBBY NAVIGATION & SPLASH FLOW ================= */
+let gameInitialized = false;
+
+function openEntryLevelModal() {
+  const modal = $('entry-level-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+function closeEntryLevelModal() {
+  const modal = $('entry-level-modal');
+  if (modal) modal.classList.add('hidden');
+}
+$('btn-play-offline').onclick = () => {
+  playSound('select');
+  openEntryLevelModal();
+};
+$('btn-tournament').onclick = () => {
+  playSound('select');
+  $('tournament-modal').classList.remove('hidden');
+};
+$('tournament-cancel').onclick = () => $('tournament-modal').classList.add('hidden');
+$('tournament-start').onclick = () => {
+  if (coins[0] < 300) { status('টুর্নামেন্টে যোগ দিতে ৩০০ Coins প্রয়োজন।'); return; }
+  coins[0] -= 300; saveCoins();
+  tournamentActive = true; tournamentRound = 1; tournamentEntryPaid = true;
+  tournamentPrize = 19200;
+  $('tournament-modal').classList.add('hidden');
+  document.querySelectorAll('.feed-toast').forEach(el => el.remove());
+  beginTournamentStage();
+};
+document.querySelectorAll('[data-entry-fee]').forEach(btn => {
+  btn.onclick = () => {
+    const fee = Number(btn.dataset.entryFee);
+    if (![20, 50, 100, 500].includes(fee)) return;
+    ENTRY_FEE = fee;
+    matchRound = 1;
+    matchWins = [0, 0, 0, 0];
+    matchActive = true;
+    matchFinished = false;
+    updateMatchScore();
+    closeEntryLevelModal();
+    document.querySelectorAll('.feed-toast').forEach(el => el.remove());
+    $('lobby-screen').classList.add('hidden');
+    gameInitialized = true;
+    start();
+  };
+});
+$('entry-level-cancel').onclick = closeEntryLevelModal;
+
+function showUpcomingToast() {
+  playSound('select');
+  const old = document.querySelector('.feed-toast');
+  if (old) old.remove();
+  const toast = document.createElement('div');
+  toast.className = 'feed-toast';
+  const msg = currentLang === 'bn'
+    ? '🚀 এই মোডটি শীঘ্রই আসছে (Upcoming)!'
+    : (currentLang === 'hi' ? '🚀 यह मोड जल्द ही आ रहा है (Upcoming)!' : '🚀 This mode is Upcoming soon!');
+  toast.innerHTML = `<span>${msg}</span>`;
+  ($('game-wrapper') || document.body).appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 1800);
+}
+$('btn-play-others').onclick = showUpcomingToast;
+$('btn-play-friends').onclick = showUpcomingToast;
+
+$('home-btn').onclick = () => {
+  playSound('select');
+  syncPlayerNamesAndAvatars();
+  $('lobby-screen').classList.remove('hidden');
+};
+$('lobby-settings-btn').onclick = () => {
+  playSound('select');
+  $('settings-modal').classList.remove('hidden');
+};
+
+/* ================= CORE CARD GAME ENGINE ================= */
+let deck = [], hands = [], discard = [], melds = [];
+let turn = 0, drawn = false, drewCardThisTurn = false, sel = [], selMeld = -1, phase = 'draw', finished = false;
+let commonJukiRank = -1;
+let lastCommonJukiRank = -1;
+let jukiEstablished = false;
+let jukiOpenerName = '';
+let jukiSeenBy = [false, false, false, false];
+let hasDowned = [false, false, false, false];
+let fedCounts = [0, 0, 0, 0];
+let ateDiscardThisTurn = false;
+let jukiDrawnCard = null;
+let canManualFinish = false;
+let firstDownThisTurn = false;
+let jukiViewedThisTurn = false;
+let moveHistory = [];
+let soundEnabled = true;
+let musicEnabled = true;
+let musicInterval = null;
+let musicStep = 0;
+let audioCtx = null;
+let preferredVoice = null;
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+const bgm295Lead = [
+  554.37, 0,      659.25, 554.37,  493.88, 0,      554.37, 0,
+  659.25, 0,      739.99, 659.25,  554.37, 493.88, 415.30, 0,
+  554.37, 554.37, 659.25, 554.37,  493.88, 415.30, 369.99, 0,
+  415.30, 493.88, 554.37, 493.88,  415.30, 0,      277.18, 0
+];
+const bgm295Bass = [
+  138.59, 0,      0,      138.59,  123.47, 0,      0,      123.47,
+  110.00, 0,      0,      110.00,  103.83, 0,      123.47, 0,
+  138.59, 0,      0,      138.59,  123.47, 0,      0,      123.47,
+  92.50,  0,      0,      92.50,   103.83, 0,      138.59, 0
+];
+
+function playMusicNote() {
+  if (!musicEnabled || finished) return;
+  try {
+    const ctx = ensureAudioCtx();
+    if (ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const idx = musicStep % bgm295Lead.length;
+    const leadFreq = bgm295Lead[idx];
+    const bassFreq = bgm295Bass[idx];
+    musicStep++;
+
+    if (leadFreq > 0) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(leadFreq, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2200, now);
+      filter.frequency.exponentialRampToValueAtTime(480, now + 0.28);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.34);
+    }
+
+    if (bassFreq > 0) {
+      const bassOsc = ctx.createOscillator();
+      const bassGain = ctx.createGain();
+      bassOsc.type = 'sine';
+      bassOsc.frequency.setValueAtTime(bassFreq, now);
+      bassOsc.frequency.exponentialRampToValueAtTime(bassFreq * 0.96, now + 0.36);
+      bassGain.gain.setValueAtTime(0.0001, now);
+      bassGain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+      bassOsc.connect(bassGain);
+      bassGain.connect(ctx.destination);
+      bassOsc.start(now);
+      bassOsc.stop(now + 0.40);
+    }
+
+    if (idx % 2 === 0) {
+      const dur = 0.035;
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+      const hat = ctx.createBufferSource();
+      hat.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(7000, now);
+      const hg = ctx.createGain();
+      hg.gain.setValueAtTime(0.018, now);
+      hg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      hat.connect(hp);
+      hp.connect(hg);
+      hg.connect(ctx.destination);
+      hat.start(now);
+    }
+  } catch (e) {}
+}
+
+function startBgMusic() {
+  if (musicInterval) return;
+  musicInterval = setInterval(playMusicNote, 245);
+}
+
+function stopBgMusic() {
+  if (musicInterval) {
+    clearInterval(musicInterval);
+    musicInterval = null;
+  }
+}
+
+['click', 'touchstart'].forEach(evt => {
+  document.addEventListener(evt, () => {
+    if (musicEnabled) {
+      ensureAudioCtx();
+      startBgMusic();
+    }
+  }, { once: true });
+});
+
+const isRed = c => c.s === '♥' || c.s === '♦';
+const label = c => c.v + c.s;
+
+function rankLabel(pos) {
+  return pos === 13 ? 'A' : ranks[pos];
+}
+
+function pickFemaleVoiceForLang(langCode) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  const prefix = langCode.split('-')[0].toLowerCase();
+  const femaleNameRegex = /female|woman|girl|zira|samantha|victoria|karen|moira|tessa|fiona|veena|lekha|priya|swara|raveena|heera|aditi|kalpana|ananya|isha|diya|aria|jenny|ava|hazel|google हिन्दी|google বাংলা|google english/i;
+  const maleNameRegex = /\bmale\b|\bman\b|david|mark|rishi|prabhat|ravi|george|daniel|arthur|fred|alex|google uk english male/i;
+
+  const exactLangVoices = voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(prefix));
+  const femaleExact = exactLangVoices.find(v => femaleNameRegex.test(v.name) && !maleNameRegex.test(v.name));
+  if (femaleExact) return femaleExact;
+  if (exactLangVoices.length) {
+    const nonMaleExact = exactLangVoices.find(v => !maleNameRegex.test(v.name));
+    return nonMaleExact || exactLangVoices[0];
+  }
+
+  const anyFemale = voices.find(v => femaleNameRegex.test(v.name) && !maleNameRegex.test(v.name));
+  if (anyFemale) return anyFemale;
+  const anyNonMale = voices.find(v => !maleNameRegex.test(v.name));
+  return anyNonMale || voices[0];
+}
+
+function loadSweetVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const langPack = I18N[currentLang];
+  preferredVoice = pickFemaleVoiceForLang(langPack.speechLang);
+}
+if ('speechSynthesis' in window) {
+  loadSweetVoice();
+  window.speechSynthesis.onvoiceschanged = loadSweetVoice;
+}
+
+function playSweetBell() {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = [880, 1174.66, 1318.5];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      let t = now + i * 0.065;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.start(t);
+      osc.stop(t + 0.35);
+    });
+  } catch (e) {}
+}
+
+function playFemaleChimeFallback() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = ensureAudioCtx();
+    if (ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    [1046.5, 1318.5, 1567.98].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now + i * 0.06);
+      g.gain.setValueAtTime(0.001, now + i * 0.06);
+      g.gain.linearRampToValueAtTime(0.08, now + i * 0.06 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.22);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(now + i * 0.06);
+      o.stop(now + i * 0.06 + 0.24);
+    });
+  } catch (e) {}
+}
+
+function announceDiscardTake(whoName, card, isUser = false) {
+  if (!soundEnabled) return;
+  playSweetBell();
+  try {
+    const langPack = I18N[currentLang];
+    const cardSpoken = currentLang === 'en'
+      ? `${langPack.ranks[card.v]} of ${langPack.suits[card.s]}`
+      : `${langPack.suits[card.s]} ${langPack.ranks[card.v]}`;
+    const msg = isUser ? t('announceUser', whoName, cardSpoken) : t('announceBot', whoName, cardSpoken);
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      loadSweetVoice();
+      const utter = new SpeechSynthesisUtterance(msg);
+      if (preferredVoice) {
+        utter.voice = preferredVoice;
+        utter.lang = preferredVoice.lang;
+      } else {
+        utter.lang = langPack.speechLang;
+      }
+      utter.pitch = 1.35;
+      utter.rate = 0.95;
+      utter.volume = 1.0;
+
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          playFemaleChimeFallback();
+        }
+      }, 120);
+    } else {
+      playFemaleChimeFallback();
+    }
+  } catch (e) {
+    playFemaleChimeFallback();
+  }
+}
+
+function playCardSnap(pitch = 1.0, volume = 0.35) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const duration = 0.065;
+    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400 * pitch, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+  } catch (e) {}
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+
+    if (type === 'card') {
+      playCardSnap(1.0, 0.45);
+    } else if (type === 'select') {
+      playCardSnap(1.45, 0.22);
+    } else if (type === 'deal') {
+      [0, 0.06, 0.12, 0.18].forEach((d, idx) => {
+        setTimeout(() => playCardSnap(1.05 + idx * 0.05, 0.3), d * 1000);
+      });
+    } else if (type === 'down') {
+      playCardSnap(0.9, 0.4);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === 'juki') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.09);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } else if (type === 'error') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.14);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } else if (type === 'coins') {
+      // Crisp metallic coin clink & gather sound (4 coins tossing + clinking together in pot)
+      const clinkTimes = [0.00, 0.09, 0.18, 0.27, 0.58, 0.65, 0.72];
+      const clinkFreqs = [1950, 2280, 2637, 2960, 2489, 3136, 3520];
+      clinkTimes.forEach((delay, idx) => {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        const st = now + delay;
+        const f = clinkFreqs[idx % clinkFreqs.length];
+        osc1.frequency.setValueAtTime(f, st);
+        osc1.frequency.exponentialRampToValueAtTime(f * 1.12, st + 0.14);
+        osc2.frequency.setValueAtTime(f * 1.5, st);
+        gain.gain.setValueAtTime(0.001, st);
+        gain.gain.linearRampToValueAtTime(idx >= 4 ? 0.18 : 0.13, st + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc1.start(st);
+        osc2.start(st);
+        osc1.stop(st + 0.24);
+        osc2.stop(st + 0.24);
+      });
+    } else if (type === 'win') {
+      const fanfare = [
+        { f: 523.25, t: 0.00, d: 0.16 },
+        { f: 659.25, t: 0.14, d: 0.16 },
+        { f: 783.99, t: 0.28, d: 0.18 },
+        { f: 1046.50, t: 0.44, d: 0.42 },
+        { f: 880.00, t: 0.68, d: 0.16 },
+        { f: 1046.50, t: 0.84, d: 0.75 },
+        { f: 523.25, t: 0.84, d: 0.75 },
+        { f: 659.25, t: 0.84, d: 0.75 }
+      ];
+      fanfare.forEach(n => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sawtooth';
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2400, now + n.t);
+        o.connect(filter);
+        filter.connect(g);
+        g.connect(audioCtx.destination);
+        const startT = now + n.t;
+        o.frequency.setValueAtTime(n.f, startT);
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(0.18, startT + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, startT + n.d);
+        o.start(startT);
+        o.stop(startT + n.d + 0.02);
+      });
+
+      for (let c = 0; c < 14; c++) {
+        const clapStart = now + 0.15 + c * 0.11 + (Math.random() * 0.04);
+        const dur = 0.09;
+        const bufSize = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1100 + Math.random() * 700, clapStart);
+        bp.Q.setValueAtTime(0.9, clapStart);
+        const cg = audioCtx.createGain();
+        cg.gain.setValueAtTime(0.16, clapStart);
+        cg.gain.exponentialRampToValueAtTime(0.001, clapStart + dur);
+        noise.connect(bp);
+        bp.connect(cg);
+        cg.connect(audioCtx.destination);
+        noise.start(clapStart);
+      }
+
+      [1318.5, 1567.98, 2093.0, 2637.02].forEach((freq, idx) => {
+        const chime = audioCtx.createOscillator();
+        const chGain = audioCtx.createGain();
+        chime.type = 'sine';
+        chime.connect(chGain);
+        chGain.connect(audioCtx.destination);
+        const st = now + 0.95 + idx * 0.08;
+        chime.frequency.setValueAtTime(freq, st);
+        chGain.gain.setValueAtTime(0.14, st);
+        chGain.gain.exponentialRampToValueAtTime(0.001, st + 0.45);
+        chime.start(st);
+        chime.stop(st + 0.46);
+      });
+    }
+  } catch (e) {}
+}
+
+function renderHelpList() {
+  $('help-head').textContent = t('helpHead');
+  $('help-close').textContent = t('helpClose');
+  const items = I18N[currentLang].helpItems || [];
+  $('help-list').innerHTML = items.map(it => `
+    <div class="help-item">
+      <b>${it.title}</b>
+      <span>${it.desc}</span>
+    </div>
+  `).join('');
+}
+
+function applyLanguageUI() {
+  syncPlayerNamesAndAvatars();
+  $('lbl-deck').textContent = t('deck');
+  $('lbl-discard').textContent = t('discard');
+  $('help-btn').textContent = t('helpBtn');
+  renderHelpList();
+  $('settings-btn').textContent = t('settingsBtn');
+  $('settings-head').textContent = t('settingsHead');
+  $('lbl-set-fs').textContent = t('setFs');
+  $('lbl-set-lang').textContent = t('setLang');
+  $('lbl-set-sound').textContent = t('setSound');
+  $('lbl-set-music').textContent = t('setMusic');
+  $('settings-close').textContent = t('settingsClose');
+  $('pot-banner').textContent = t('potText', potCoins);
+  $('fs-btn').textContent = document.fullscreenElement ? t('fsExit') : t('fsEnter');
+  $('sound-toggle').textContent = soundEnabled ? t('soundOn') : t('soundOff');
+  $('music-toggle').textContent = musicEnabled ? t('musicOn') : t('musicOff');
+  if ($('showjoker')) $('showjoker').textContent = t('showJuki');
+  $('sort-rank').textContent = t('sortRank');
+  $('sort-suit').textContent = t('sortSuit');
+  $('lay').textContent = t('btnDown');
+  $('feed').textContent = t('btnFeed');
+  $('exit-game-btn').textContent = t('btnExit');
+  $('throw').textContent = t('btnThrow');
+  $('finish').textContent = t('btnFinish');
+  $('restart').textContent = t('btnRestart');
+  $('jokerhead').textContent = t('jokerModalHead', playerNames[0]);
+  $('jokerok').textContent = t('jokerOk');
+  $('win-congrats').textContent = t('winCongrats');
+  $('win-restart').textContent = t('winRestart');
+  $('win-stop').textContent = t('winStop');
+  if ($('exit-modal-head')) $('exit-modal-head').textContent = t('exitModalHead');
+  if ($('exit-modal-sub')) $('exit-modal-sub').textContent = t('exitModalSub');
+  if ($('exit-yes-btn')) $('exit-yes-btn').textContent = t('exitYes');
+  if ($('exit-no-btn')) $('exit-no-btn').textContent = t('exitNo');
+
+  if (!hasDowned[0]) {
+    $('juki-hint').textContent = jukiEstablished ? t('jukiHiddenByBotHint', jukiOpenerName) : t('jukiLockHint');
+  } else if (jukiSeenBy[0] && commonJukiRank >= 0) {
+    $('juki-hint').textContent = t('jukiMyHint', ranks[commonJukiRank]);
+  } else {
+    $('juki-hint').textContent = t('jukiUnlockHint');
+  }
+  renderLogs();
+  if (gameInitialized) render();
+}
+
+$('help-btn').onclick = () => {
+  playSound('select');
+  renderHelpList();
+  $('help-modal').classList.remove('hidden');
+};
+$('help-close').onclick = () => {
+  playSound('select');
+  $('help-modal').classList.add('hidden');
+};
+$('help-modal').onclick = (e) => {
+  if (e.target === $('help-modal')) {
+    playSound('select');
+    $('help-modal').classList.add('hidden');
+  }
+};
+
+$('settings-btn').onclick = () => {
+  playSound('select');
+  $('settings-modal').classList.remove('hidden');
+};
+$('settings-close').onclick = () => {
+  playSound('select');
+  $('settings-modal').classList.add('hidden');
+};
+$('settings-modal').onclick = (e) => {
+  if (e.target === $('settings-modal')) {
+    playSound('select');
+    $('settings-modal').classList.add('hidden');
+  }
+};
+
+$('lang-select').onchange = (e) => {
+  currentLang = e.target.value;
+  loadSweetVoice();
+  playSound('select');
+  applyLanguageUI();
+  if (gameInitialized) {
+    status(turn === 0 ? t('statusYourTurnInit', playerNames[0]) : t('botThinking', playerNames[turn]));
+  }
+};
+
+$('music-toggle').onclick = () => {
+  musicEnabled = !musicEnabled;
+  $('music-toggle').textContent = musicEnabled ? t('musicOn') : t('musicOff');
+  if (musicEnabled) {
+    ensureAudioCtx();
+    startBgMusic();
+    playMusicNote();
+  } else {
+    stopBgMusic();
+  }
+};
+
+$('sound-toggle').onclick = () => {
+  soundEnabled = !soundEnabled;
+  $('sound-toggle').textContent = soundEnabled ? t('soundOn') : t('soundOff');
+  if (soundEnabled) playSound('select');
+};
+
+$('fs-btn').onclick = async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+      $('fs-btn').textContent = t('fsExit');
+    } else {
+      await document.exitFullscreen();
+      $('fs-btn').textContent = t('fsEnter');
+    }
+  } catch (e) {}
+};
+
+function announceWinnerVoice(winnerIndex, winHowText) {
+  if (!soundEnabled) return;
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      loadSweetVoice();
+      const langPack = I18N[currentLang];
+      const winnerName = playerNames[winnerIndex];
+      let spokenHow = (winHowText || '')
+        .replace(/([A2-9]|10|[JQK])♠/g, (_, r) => currentLang === 'en' ? `${langPack.ranks[r]} of Spades` : `${langPack.suits['♠']} ${langPack.ranks[r]}`)
+        .replace(/([A2-9]|10|[JQK])♥/g, (_, r) => currentLang === 'en' ? `${langPack.ranks[r]} of Hearts` : `${langPack.suits['♥']} ${langPack.ranks[r]}`)
+        .replace(/([A2-9]|10|[JQK])♦/g, (_, r) => currentLang === 'en' ? `${langPack.ranks[r]} of Diamonds` : `${langPack.suits['♦']} ${langPack.ranks[r]}`)
+        .replace(/([A2-9]|10|[JQK])♣/g, (_, r) => currentLang === 'en' ? `${langPack.ranks[r]} of Clubs` : `${langPack.suits['♣']} ${langPack.ranks[r]}`);
+
+      const msg = winnerIndex === 0 ? t('winVoiceUser', winnerName) : t('winVoiceBot', winnerName, spokenHow);
+      const utter = new SpeechSynthesisUtterance(msg);
+      if (preferredVoice) utter.voice = preferredVoice;
+      utter.lang = langPack.speechLang;
+      utter.pitch = 1.24;
+      utter.rate = 0.96;
+      utter.volume = 1.0;
+      setTimeout(() => window.speechSynthesis.speak(utter), 550);
+    }
+  } catch (e) {}
+}
+
+function triggerWinCelebration(winnerIndex, winHowText = '') {
+  if (finished) return;
+  finished = true;
+  if (matchActive && !matchFinished) {
+    matchWins[winnerIndex]++;
+    updateMatchScore();
+  }
+  const tournamentWin = tournamentActive;
+  if (tournamentWin) lastTournamentWinnerIndex = winnerIndex;
+  const wonAmount = tournamentWin ? 0 : potCoins;
+  if (!tournamentWin) coins[winnerIndex] += wonAmount;
+  potCoins = 0;
+  for (let p = 1; p < 4; p++) {
+    if (coins[p] <= 0) {
+      coins[p] = INITIAL_COINS;
+    }
+  }
+  saveCoins();
+  $('pot-banner').textContent = t('potText', 0);
+  render();
+  playSound('win');
+
+  const winnerName = playerNames[winnerIndex];
+  const isUser = (winnerIndex === 0);
+  $('winner-name-text').textContent = isUser ? t('winTitleUser', winnerName) : t('winTitleBot', winnerName);
+  $('winner-coins-text').textContent = tournamentWin ? (winnerIndex === 0 ? 'Tournament round winner!' : 'Tournament match lost') : t('winCoinsBadge', wonAmount);
+  if (tournamentWin) {
+    $('winner-sub-text').textContent = winnerIndex === 0 ? `${tournamentStatusText()} · তুমি জিতেছ!` : `${tournamentStatusText()} · ${winnerName} জিতেছে।`;
+    $('win-restart').textContent = winnerIndex === 0 ? (tournamentRound === 1 ? '২য় রাউন্ড খেলো' : tournamentRound === 2 ? 'ফাইনাল খেলো' : 'পুরস্কার নাও') : 'টুর্নামেন্ট শেষ';
+  }
+  $('winner-sub-text').textContent = (isUser ? t('winSubUser', winnerName) : t('winSubBot', winnerName)) +
+    (matchActive ? ` · বাজি ${matchRound}/10 · এই ম্যাচে ${playerNames[winnerIndex]}-এর জয় ${matchWins[winnerIndex]}` : '');
+  if (tournamentWin) $('winner-sub-text').textContent = winnerIndex === 0 ? `${tournamentStatusText()} · তুমি জিতেছ!` : `${tournamentStatusText()} · ${winnerName} জিতেছে।`;
+  if (matchActive && matchRound >= 10) {
+    $('winner-sub-text').textContent += ` · ${getMatchSummary()}`;
+    $('win-restart').textContent = 'ম্যাচ শেষ';
+  } else if (matchActive) {
+    $('win-restart').textContent = `পরের বাজি (${matchRound + 1}/10)`;
+  }
+
+  const detailsBox = $('win-details');
+  const winnerMelds = melds.filter(m => m.owner === winnerIndex);
+  if (winHowText || winnerMelds.length > 0) {
+    let meldsHtml = winnerMelds.map(m => {
+      let ordered = formatMeldCards(m);
+      return `<div class="win-meld-box">
+        <div style="opacity:0.85;margin-bottom:2px">${getKindDisplay(m.kind)}</div>
+        ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.text}</span>`).join('')}
+      </div>`;
+    }).join('');
+
+    detailsBox.innerHTML = `
+      <div class="win-step-text">${t('winHowHeader', winnerName)}<br><span style="color:#6e0b16">${winHowText}</span></div>
+      ${meldsHtml ? `<div class="win-melds-list">${meldsHtml}</div>` : ''}
+    `;
+    detailsBox.classList.remove('hidden');
+  } else {
+    detailsBox.classList.add('hidden');
+  }
+
+  $('win-modal').classList.remove('hidden');
+  spawnConfetti();
+  announceWinnerVoice(winnerIndex, winHowText);
+}
+
+function spawnConfetti() {
+  clearConfetti();
+  const colors = ['#f7d774', '#ff6f00', '#ff1744', '#00e676', '#40c4ff', '#ffffff'];
+  for (let i = 0; i < 65; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (2.2 + Math.random() * 2.3) + 's';
+    el.style.animationDelay = (Math.random() * 0.6) + 's';
+    document.body.appendChild(el);
+  }
+}
+
+function clearConfetti() {
+  document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
+}
+
+function renderLogs() {
+  const logHtml = `<b>${t('recentTitle')}</b><br>` + moveHistory.join('<br>');
+  if ($('bot-log')) $('bot-log').innerHTML = logHtml;
+  if ($('board-history-items')) {
+    $('board-history-items').innerHTML = moveHistory.length
+      ? moveHistory.map(item => `<div>${item}</div>`).join('')
+      : 'এখনও কোনো চাল হয়নি।';
+  }
+}
+
+function addLog(msg) {
+  moveHistory.unshift(msg);
+  if (moveHistory.length > 8) moveHistory.pop();
+  renderLogs();
+}
+
+function shuffled() {
+  let a = [];
+  suits.forEach(s => ranks.forEach((v, r) => a.push({ s, v, r })));
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickNewJokers() {
+  commonJukiRank = -1;
+}
+
+function animatePotEntryCoins() {
+  const potEl = $('pot-banner');
+  if (!potEl) return;
+  const potRect = potEl.getBoundingClientRect();
+  if (!potRect.width || !potRect.height) return;
+  const targetX = potRect.left + potRect.width / 2;
+  const targetY = potRect.top + potRect.height / 2;
+
+  playSound('coins');
+
+  // Spawn 3 coin chips per player (4 players = 12 flying coin chips + '-20 🪙' badge) flying into center pot
+  for (let p = 0; p < 4; p++) {
+    const seatEl = $('coins-' + p) || $('seat-' + p);
+    if (!seatEl) continue;
+    const sRect = seatEl.getBoundingClientRect();
+    const startX = sRect.left + sRect.width / 2;
+    const startY = sRect.top + sRect.height / 2;
+
+    for (let c = 0; c < 3; c++) {
+      const chip = document.createElement('div');
+      chip.className = 'flying-pot-coin';
+      chip.textContent = c === 0 ? `🪙 -${ENTRY_FEE}` : '🪙';
+      const jitterX = (c - 1) * 10;
+      const jitterY = (c - 1) * 8;
+      chip.style.left = (startX + jitterX) + 'px';
+      chip.style.top = (startY + jitterY) + 'px';
+      document.body.appendChild(chip);
+
+      setTimeout(() => {
+        chip.style.left = (targetX + (p - 1.5) * 6) + 'px';
+        chip.style.top = targetY + 'px';
+        chip.style.transform = 'translate(-50%, -50%) scale(0.75) rotate(360deg)';
+      }, 40 + p * 65 + c * 55);
+
+      setTimeout(() => {
+        chip.style.opacity = '0';
+      }, 680 + p * 65 + c * 55);
+
+      setTimeout(() => {
+        if (chip.parentNode) chip.remove();
+      }, 960 + p * 65 + c * 55);
+    }
+  }
+
+  // Pulse the center pot banner when all coins land together
+  setTimeout(() => {
+    potEl.classList.add('pot-collect-pulse');
+    setTimeout(() => potEl.classList.remove('pot-collect-pulse'), 450);
+  }, 620);
+}
+
+function start() {
+  clearConfetti();
+  $('win-modal').classList.add('hidden');
+  $('joker-modal').classList.add('hidden');
+
+  potCoins = 0;
+
+  if (!tournamentActive) {
+    for (let p = 0; p < 4; p++) {
+      if (p > 0 && coins[p] <= 0) coins[p] = INITIAL_COINS;
+      if (coins[p] < ENTRY_FEE) coins[p] = INITIAL_COINS;
+      coins[p] -= ENTRY_FEE;
+    }
+    potCoins = ENTRY_FEE * 4;
+    saveCoins();
+  }
+
+  deck = shuffled();
+  hands = [[], [], [], []];
+
+  function handEaseScore(cards) {
+    let score = 0;
+    for (let i = 0; i < cards.length; i++) {
+      for (let j = i + 1; j < cards.length; j++) {
+        if (cards[i].r === cards[j].r) score += 4;
+        if (cards[i].s === cards[j].s && Math.abs(cards[i].r - cards[j].r) <= 2) score += 3;
+      }
+    }
+    for (let a = 0; a < cards.length; a++) {
+      for (let b = a + 1; b < cards.length; b++) {
+        for (let c = b + 1; c < cards.length; c++) {
+          if (analyzeSet([cards[a], cards[b], cards[c]], -1)) score += 25;
+        }
+      }
+    }
+    return score;
+  }
+
+  let bestUserHand = null;
+  let lowestScore = Infinity;
+  for (let attempt = 0; attempt < 18; attempt++) {
+    let tempDeck = shuffled();
+    let cand = tempDeck.slice(0, 8);
+    let sc = handEaseScore(cand);
+    if (sc < lowestScore) {
+      lowestScore = sc;
+      bestUserHand = cand;
+    }
+    if (sc <= 4) break;
+  }
+
+  hands[0] = bestUserHand;
+  let usedKeys = new Set(bestUserHand.map(c => c.v + c.s));
+  deck = shuffled().filter(c => !usedKeys.has(c.v + c.s));
+
+  for (let n = 0; n < 8; n++) {
+    for (let p = 1; p < 4; p++) {
+      hands[p].push(deck.pop());
+    }
+  }
+  discard = [deck.pop()];
+  melds = [];
+  turn = 0;
+  drawn = false;
+  drewCardThisTurn = false;
+  ateDiscardThisTurn = false;
+  canManualFinish = false;
+  firstDownThisTurn = false;
+  sel = [];
+  selMeld = -1;
+  phase = 'draw';
+  finished = false;
+  hasDowned = [false, false, false, false];
+  fedCounts = [0, 0, 0, 0];
+  jukiEstablished = false;
+  jukiOpenerName = '';
+  jukiSeenBy = [false, false, false, false];
+  jukiDrawnCard = null;
+  jukiViewedThisTurn = false;
+  pendingAdvanceAfterJuki = false;
+  if ($('chapa-card-pile')) {
+    $('chapa-card-pile').textContent = '—';
+    $('chapa-card-pile').className = 'pile';
+  }
+  if ($('juki-board-pile')) {
+    $('juki-board-pile').textContent = '—';
+  }
+  if ($('board-juki-group')) $('board-juki-group').classList.add('hidden');
+
+  pickNewJokers();
+
+  moveHistory = [t('startLog', label(discard[0]), potCoins)];
+  renderLogs();
+  applyLanguageUI();
+  if (musicEnabled) {
+    ensureAudioCtx();
+    startBgMusic();
+  }
+  playSound('deal');
+  setTimeout(animatePotEntryCoins, 140);
+  status(t('startStatus', playerNames[0]));
+}
+
+function status(tStr) {
+  $('status').textContent = tStr;
+}
+
+function refillDeck() {
+  if (deck.length > 0) return true;
+  if (discard.length <= 1) return false;
+  const keep = discard.pop();
+  deck = discard.splice(0);
+  for (let i = deck.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  discard = [keep];
+  return deck.length > 0;
+}
+
+function updateJukiCardBadge() {
+  const grp = $('board-juki-group');
+  if (!grp) return;
+  if (!hasDowned[0] || !jukiSeenBy[0] || !jukiDrawnCard || commonJukiRank < 0) {
+    grp.classList.add('hidden');
+    return;
+  }
+  grp.classList.remove('hidden');
+  const jName = ranks[commonJukiRank];
+  const chapaEl = $('chapa-card-pile');
+  const jukiEl = $('juki-board-pile');
+  if (chapaEl) {
+    chapaEl.textContent = label(jukiDrawnCard);
+    chapaEl.className = 'pile' + (isRed(jukiDrawnCard) ? ' red' : '');
+  }
+  if (jukiEl) {
+    jukiEl.textContent = jName + '★';
+    jukiEl.style.color = '#d84315';
+  }
+  const lblChapa = $('lbl-chapa');
+  if (lblChapa) {
+    lblChapa.textContent = currentLang === 'bn' ? 'চাপা তাস' : (currentLang === 'hi' ? 'चपा पत्ता' : 'Drawn Card');
+  }
+}
+
+function establishCommonJuki(openerIdx) {
+  if (jukiEstablished && commonJukiRank >= 0) return;
+  const openerName = playerNames[openerIdx];
+  if (!refillDeck()) {
+    const s = suits[Math.floor(Math.random() * 4)];
+    let r;
+    do { r = Math.floor(Math.random() * 13); } while (((r + 1) % 13) === lastCommonJukiRank);
+    jukiDrawnCard = { s, v: ranks[r], r };
+  } else {
+    let picked = deck.pop();
+    if (((picked.r + 1) % 13) === lastCommonJukiRank && deck.length > 0) {
+      const alt = deck.pop();
+      deck.unshift(picked);
+      picked = alt;
+    }
+    jukiDrawnCard = picked;
+  }
+  commonJukiRank = (jukiDrawnCard.r + 1) % 13;
+  lastCommonJukiRank = commonJukiRank;
+  jukiEstablished = true;
+  jukiOpenerName = openerName;
+  jukiSeenBy[openerIdx] = true;
+
+  if (openerIdx === 0) {
+    jukiSeenBy[0] = false;
+    $('juki-hint').textContent = t('jukiUnlockHint');
+    addLog(`<b>${playerNames[0]}</b> প্রথম DOWN দিয়েছে। খাওয়ানো শেষ করে "পালা শেষ" চাপলে JUKI দেখা যাবে।`);
+  } else {
+    if (!hasDowned[0]) {
+      $('juki-hint').textContent = t('jukiHiddenByBotHint', openerName);
+    }
+    addLog(`<b>${openerName}</b> প্রথম DOWN দিয়ে গোপন JUKI ঠিক করেছে (আপনি DOWN দিলে দেখতে পাবেন)।`);
+  }
+}
+
+function revealJoker() {
+  if (!hasDowned[0]) {
+    playSound('error');
+    return status(t('errDownFirstJuki'));
+  }
+  if (!jukiEstablished) {
+    establishCommonJuki(0);
+  }
+  jukiSeenBy[0] = true;
+  if (turn === 0 && !finished) {
+    jukiViewedThisTurn = true;
+  }
+  let jName = ranks[commonJukiRank];
+  $('juki-hint').textContent = t('jukiMyHint', jName);
+  addLog(`<b>${playerNames[0]}</b>-এর চাপা তাস <b>${label(jukiDrawnCard)}</b> → খেলার JUKI: <b>${jName}</b>।`);
+  updateJukiCardBadge();
+  playSound('juki');
+  render();
+}
+
+if ($('showjoker')) $('showjoker').onclick = () => revealJoker();
+$('jokerok').onclick = () => {
+  playSound('select');
+  $('joker-modal').classList.add('hidden');
+  if (pendingAdvanceAfterJuki) {
+    pendingAdvanceAfterJuki = false;
+    advanceTurn();
+  }
+};
+
+function checkSequenceWithAceMode(normals, jokerCount, highAce) {
+  let vals = normals.map(c => (c.r === 0 && highAce) ? 13 : c.r).sort((a, b) => a - b);
+  if (new Set(vals).size !== vals.length) return null;
+  let gaps = 0;
+  for (let i = 1; i < vals.length; i++) {
+    gaps += (vals[i] - vals[i - 1] - 1);
+  }
+  if (gaps > jokerCount) return null;
+  if (vals.length + jokerCount > 14) return null;
+  return { highAce };
+}
+
+function analyzeSet(cards, jokerRank) {
+  if (!cards || cards.length < 3) return null;
+  let jokers = jokerRank >= 0 ? cards.filter(c => c.r === jokerRank) : [];
+  let normals = jokerRank >= 0 ? cards.filter(c => c.r !== jokerRank) : [...cards];
+
+  if (normals.length === 0) return { valid: true, kind: 'টেও', targetRank: jokerRank };
+
+  let sameRank = normals.every(c => c.r === normals[0].r);
+  let uniqueSuits = new Set(normals.map(c => c.s)).size === normals.length;
+  if (sameRank && uniqueSuits && normals.length >= 2 && cards.length >= 3 && cards.length <= 4) {
+    return { valid: true, kind: 'টেও', targetRank: normals[0].r };
+  }
+
+  let sameSuit = normals.every(c => c.s === normals[0].s);
+  if (sameSuit && cards.length >= 3) {
+    let lowRes = checkSequenceWithAceMode(normals, jokers.length, false);
+    if (lowRes) return { valid: true, kind: 'লাইন', suit: normals[0].s, highAce: false };
+
+    let highRes = checkSequenceWithAceMode(normals, jokers.length, true);
+    if (highRes) return { valid: true, kind: 'লাইন', suit: normals[0].s, highAce: true };
+  }
+  return null;
+}
+
+function getKindDisplay(kind) {
+  return kind === 'টেও' ? t('kindSet') : t('kindSeq');
+}
+
+// Let the human choose exactly where JUKI sits in a sequence (e.g. 2-3-4: A or 5).
+function getHumanJukiSequenceChoices(cards, checkRes, activeJoker) {
+  if (!checkRes || checkRes.kind !== 'লাইন' || activeJoker < 0) return [];
+  const jokers = cards.filter(c => c.r === activeJoker);
+  const normals = cards.filter(c => c.r !== activeJoker);
+  if (!jokers.length || !normals.length) return [];
+  const length = cards.length;
+  const suit = normals[0].s;
+  const normalPositions = normals.map(c => (c.r === 0 && checkRes.highAce) ? 13 : c.r);
+  const choices = [];
+  for (let start = 0; start + length <= 14; start++) {
+    const slots = Array.from({length}, (_, i) => start + i);
+    if (slots.includes(13) && !checkRes.highAce) continue;
+    if (!normalPositions.every(pos => slots.includes(pos))) continue;
+    const missing = slots.filter(pos => !normalPositions.includes(pos));
+    if (missing.length !== jokers.length) continue;
+    if (missing.some(pos => isCardSlotTakenOnBoard(pos, suit) || countRankOccupiedOnBoard(pos === 13 ? 0 : pos) >= 4)) continue;
+    choices.push(missing);
+  }
+  return choices;
+}
+
+
+function showLandscapeChoice(title, options, cancelText = 'বাতিল') {
+  return new Promise(resolve => {
+    const modal = $('juki-choice-modal');
+    const heading = $('juki-choice-title');
+    const list = $('juki-choice-options');
+    const cancel = $('juki-choice-cancel');
+    if (!modal || !heading || !list || !cancel) { resolve(null); return; }
+    heading.textContent = title;
+    list.innerHTML = '';
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      modal.classList.add('hidden');
+      list.innerHTML = '';
+      cancel.onclick = null;
+      resolve(value);
+    };
+    options.forEach((option, index) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'juki-choice-option';
+      btn.textContent = `${index + 1}. ${option.label}`;
+      btn.onclick = () => { playSound('select'); finish(index); };
+      list.appendChild(btn);
+    });
+    cancel.textContent = cancelText;
+    cancel.onclick = () => { playSound('select'); finish(null); };
+    modal.classList.remove('hidden');
+    modal.style.display = 'grid';
+  });
+}
+
+async function chooseHumanJukiPositions(cards, checkRes, activeJoker) {
+  const choices = getHumanJukiSequenceChoices(cards, checkRes, activeJoker);
+  if (choices.length <= 1) return choices[0] || null;
+  const suit = cards.find(c => c.r !== activeJoker)?.s || '';
+  const describe = positions => positions.map(pos => rankLabel(pos) + suit).join(', ');
+  const promptText = 'JUKI কোন জায়গায় বসাবে?\n' + choices.map((positions, i) => `${i + 1}. ${describe(positions)}`).join('\n') + '\nনম্বর লিখে OK চাপো:';
+  const index = await showLandscapeChoice('JUKI কোন জায়গায় বসাবে?', choices.map(positions => ({label: describe(positions)})));
+  return index === null ? null : choices[index];
+}
+
+function countRankOccupiedOnBoard(targetRank) {
+  let count = 0;
+  melds.forEach(m => {
+    if (m.kind === 'টেও') {
+      const baseRank = m.targetRank !== undefined ? m.targetRank : (m.cards.find(x => !x.asJoker)?.r ?? -1);
+      m.cards.forEach(c => {
+        if ((!c.asJoker && c.r === targetRank) || (c.asJoker && baseRank === targetRank)) count++;
+      });
+    } else {
+      const slots = formatMeldCards(m);
+      slots.forEach(slot => {
+        if (slot.pos === targetRank || (targetRank === 0 && slot.pos === 13)) count++;
+      });
+    }
+  });
+  return count;
+}
+
+function canLayTeoWithJukis(cards, targetRank, jokerRank) {
+  const newCount = cards.length;
+  return countRankOccupiedOnBoard(targetRank) + newCount <= 4;
+}
+
+function canLayMeldRespectingRankCap(cards, checkRes, activeJoker, jokerPositions = null) {
+  if (!checkRes) return { ok: false, blockedRank: -1 };
+  if (checkRes.kind === 'টেও') {
+    if (countRankOccupiedOnBoard(checkRes.targetRank) + cards.length > 4) {
+      return { ok: false, blockedRank: checkRes.targetRank };
+    }
+    return { ok: true, blockedRank: -1 };
+  }
+  // Simulate the exact slots (including JUKI★ slots) this লাইন will occupy
+  const simCards = cards.map(c => ({ ...c, asJoker: (activeJoker >= 0 && c.r === activeJoker) }));
+  const simMeld = {
+    kind: 'লাইন',
+    cards: simCards,
+    suit: checkRes.suit,
+    highAce: checkRes.highAce,
+    jokerPositions: jokerPositions || undefined
+  };
+  const slots = formatMeldCards(simMeld);
+  const rankAdditions = {};
+  for (const sl of slots) {
+    const r = sl.pos === 13 ? 0 : sl.pos;
+    if (r >= 0 && r < 13) {
+      rankAdditions[r] = (rankAdditions[r] || 0) + 1;
+    }
+  }
+  for (const rStr of Object.keys(rankAdditions)) {
+    const r = parseInt(rStr, 10);
+    if (countRankOccupiedOnBoard(r) + rankAdditions[r] > 4) {
+      return { ok: false, blockedRank: r };
+    }
+  }
+  return { ok: true, blockedRank: -1 };
+}
+
+function isSetRankAlreadyOnBoard(targetRank) {
+  return melds.some(m => {
+    if (m.kind !== 'টেও') return false;
+    const baseRank = m.targetRank !== undefined ? m.targetRank : (m.cards.find(x => !x.asJoker)?.r ?? -1);
+    return baseRank === targetRank;
+  });
+}
+
+function getPlayerDownedCardCount(playerIdx) {
+  return melds
+    .filter(m => m.owner === playerIdx)
+    .reduce((sum, m) => sum + (m.initialCount || m.cards.length), 0);
+}
+
+function canPlayerDownCards(playerIdx, newCardCount) {
+  if (newCardCount < 3) {
+    return { ok: false, reason: t('errMin3') };
+  }
+  const alreadyDowned = getPlayerDownedCardCount(playerIdx);
+  if (alreadyDowned + newCardCount > 8) {
+    const remaining = 8 - alreadyDowned;
+    if (remaining <= 0) {
+      return { ok: false, reason: t('errMax8Full') };
+    }
+    return { ok: false, reason: t('errMax8Over', alreadyDowned, remaining, newCardCount) };
+  }
+  return { ok: true };
+}
+
+function formatMeldCards(m) {
+  if (m.kind === 'টেও') {
+    let baseRank = m.targetRank !== undefined ? m.targetRank : (m.cards.find(x => !x.asJoker)?.r ?? 0);
+    return m.cards.map(c => {
+      if (!c.asJoker) return { text: label(c), red: isRed(c), isJuki: false };
+      return { text: ranks[baseRank] + ' (JUKI★)', red: false, isJuki: true };
+    });
+  } else {
+    let normals = m.cards.filter(c => !c.asJoker);
+    let jokers = m.cards.filter(c => c.asJoker);
+    if (Array.isArray(m.jokerPositions) && m.jokerPositions.length === jokers.length && normals.length) {
+      const suit = normals[0].s;
+      const useHighAce = Boolean(m.highAce);
+      const placed = [];
+      normals.forEach(c => {
+        const pos = (c.r === 0 && useHighAce) ? 13 : c.r;
+        placed.push({ pos, text: label(c), red: isRed(c), isJuki: false });
+      });
+      m.jokerPositions.forEach(pos => placed.push({
+        pos, text: rankLabel(pos) + suit + ' (JUKI★)', red: false, isJuki: true
+      }));
+      return placed.sort((a, b) => a.pos - b.pos);
+    }
+    if (normals.length === 0) {
+      return m.cards.map(() => ({ text: 'JUKI★', red: false, isJuki: true }));
+    }
+    let suit = normals[0].s;
+    let useHighAce = Boolean(m.highAce) || normals.some(c => c.r === 0 && normals.some(o => o.r >= 10));
+    let sortedNormals = [...normals].sort((a, b) => {
+      let va = (a.r === 0 && useHighAce) ? 13 : a.r;
+      let vb = (b.r === 0 && useHighAce) ? 13 : b.r;
+      return va - vb;
+    });
+
+    let firstPos = (sortedNormals[0].r === 0 && useHighAce) ? 13 : sortedNormals[0].r;
+    let res = [{ text: label(sortedNormals[0]), red: isRed(sortedNormals[0]), isJuki: false, pos: firstPos }];
+    let jIdx = 0;
+
+    const usedCardTexts = new Set(normals.map(n => label(n)));
+
+    for (let i = 1; i < sortedNormals.length; i++) {
+      let targetPos = (sortedNormals[i].r === 0 && useHighAce) ? 13 : sortedNormals[i].r;
+      let currPos = res[res.length - 1].pos;
+      while (targetPos - currPos > 1 && jIdx < jokers.length) {
+        currPos++;
+        jIdx++;
+        const candText = rankLabel(currPos) + suit;
+        if (!usedCardTexts.has(candText) && !isCardSlotTakenOnBoard(currPos, suit, m)) {
+          usedCardTexts.add(candText);
+          res.push({ text: candText + ' (JUKI★)', red: false, isJuki: true, pos: currPos });
+        }
+      }
+      res.push({ text: label(sortedNormals[i]), red: isRed(sortedNormals[i]), isJuki: false, pos: targetPos });
+    }
+
+    while (jIdx < jokers.length) {
+      let lastPos = res[res.length - 1].pos;
+      let firstPosNow = res[0].pos;
+      let placed = false;
+      if (lastPos < 13) {
+        let nextPos = lastPos + 1;
+        const candText = rankLabel(nextPos) + suit;
+        if (!usedCardTexts.has(candText) && !isCardSlotTakenOnBoard(nextPos, suit, m)) {
+          usedCardTexts.add(candText);
+          res.push({ text: candText + ' (JUKI★)', red: false, isJuki: true, pos: nextPos });
+          placed = true;
+        }
+      }
+      if (!placed && firstPosNow > 0) {
+        let prevPos = firstPosNow - 1;
+        const candText = rankLabel(prevPos) + suit;
+        if (!usedCardTexts.has(candText) && !isCardSlotTakenOnBoard(prevPos, suit, m)) {
+          usedCardTexts.add(candText);
+          res.unshift({ text: candText + ' (JUKI★)', red: false, isJuki: true, pos: prevPos });
+          placed = true;
+        }
+      }
+      if (!placed) {
+        res.push({ text: 'JUKI★', red: false, isJuki: true, pos: lastPos });
+      }
+      jIdx++;
+    }
+    return res;
+  }
+}
+
+function isRealCardOnBoard(rank, suit) {
+  return melds.some(m => m.cards.some(x => !x.asJoker && x.r === rank && x.s === suit));
+}
+
+function isCardSlotTakenOnBoard(rank, suit, excludeMeld = null) {
+  const targetRank = rank === 13 ? 0 : rank;
+  const targetPos = rank === 0 ? 13 : rank;
+  for (const m of melds) {
+    if (excludeMeld && m === excludeMeld) continue;
+    if (m.kind === 'টেও') {
+      const baseRank = m.targetRank !== undefined ? m.targetRank : (m.cards.find(x => !x.asJoker)?.r ?? -1);
+      for (const c of m.cards) {
+        if (!c.asJoker && c.r === targetRank && c.s === suit) return true;
+        if (c.asJoker && baseRank === targetRank) {
+          if (c.s === suit) return true;
+        }
+      }
+    } else {
+      const normals = m.cards.filter(x => !x.asJoker);
+      if (normals.length > 0 && (m.suit || normals[0].s) === suit) {
+        for (const n of normals) {
+          if (n.r === targetRank) return true;
+        }
+        const useHighAce = Boolean(m.highAce) || normals.some(c => c.r === 0 && normals.some(o => o.r >= 10));
+        const sortedNormals = [...normals].sort((a, b) => {
+          const va = (a.r === 0 && useHighAce) ? 13 : a.r;
+          const vb = (b.r === 0 && useHighAce) ? 13 : b.r;
+          return va - vb;
+        });
+        const jokers = m.cards.filter(x => x.asJoker);
+        if (jokers.length > 0 && sortedNormals.length > 0) {
+          let slots = [{ pos: (sortedNormals[0].r === 0 && useHighAce) ? 13 : sortedNormals[0].r, isJ: false }];
+          let jIdx = 0;
+          for (let i = 1; i < sortedNormals.length; i++) {
+            const tPos = (sortedNormals[i].r === 0 && useHighAce) ? 13 : sortedNormals[i].r;
+            while (tPos - slots[slots.length - 1].pos > 1 && jIdx < jokers.length) {
+              slots.push({ pos: slots[slots.length - 1].pos + 1, isJ: true });
+              jIdx++;
+            }
+            slots.push({ pos: tPos, isJ: false });
+          }
+          while (jIdx < jokers.length) {
+            const lastP = slots[slots.length - 1].pos;
+            const firstP = slots[0].pos;
+            if (lastP < 13) slots.push({ pos: lastP + 1, isJ: true });
+            else if (firstP > 0) slots.unshift({ pos: firstP - 1, isJ: true });
+            jIdx++;
+          }
+          for (const sl of slots) {
+            if (sl.isJ && (sl.pos === targetPos || (targetPos === 13 && sl.pos === 0))) return true;
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+
+// A real card cannot reuse a rank/suit slot already occupied by JUKI in a line.
+function isJukiSlotTakenOnBoard(rank, suit) {
+  const targetPos = rank === 0 ? 13 : rank;
+  return melds.some(m => {
+    if (m.kind !== 'লাইন') return false;
+    const normals = m.cards.filter(x => !x.asJoker);
+    if (!normals.length || (m.suit || normals[0].s) !== suit) return false;
+    return formatMeldCards(m).some(slot => slot.isJuki && slot.pos === targetPos);
+  });
+}
+
+function getJukiFeedEndChoices(m) {
+  if (!m || m.kind !== 'লাইন') return [];
+  const formatted = formatMeldCards(m);
+  if (!formatted.length) return [];
+  const normals = m.cards.filter(x => !x.asJoker);
+  if (!normals.length) return [];
+  const suit = m.suit || normals[0].s;
+  const minPos = Math.min(...formatted.map(x => x.pos));
+  const maxPos = Math.max(...formatted.map(x => x.pos));
+  const choices = [];
+  const leftPos = minPos - 1;
+  const rightPos = maxPos + 1;
+  if (leftPos >= 0 && countRankOccupiedOnBoard(leftPos) < 4 &&
+      !isRealCardOnBoard(leftPos === 13 ? 0 : leftPos, suit) &&
+      !isCardSlotTakenOnBoard(leftPos, suit, m)) {
+    choices.push({ pos: leftPos, side: 'left' });
+  }
+  if (rightPos <= 13 && countRankOccupiedOnBoard(rightPos === 13 ? 0 : rightPos) < 4 &&
+      !isRealCardOnBoard(rightPos === 13 ? 0 : rightPos, suit) &&
+      !isCardSlotTakenOnBoard(rightPos, suit, m)) {
+    choices.push({ pos: rightPos, side: 'right' });
+  }
+  return choices;
+}
+
+function canCardFeedMeld(c, m, isMyJoker) {
+  if (!isMyJoker && isJukiSlotTakenOnBoard(c.r, c.s)) return { ok: false };
+  if (m.kind === 'টেও') {
+    const baseRank = m.targetRank !== undefined ? m.targetRank : m.cards.find(x => !x.asJoker)?.r;
+    // A completed three-card set (including a JUKI substitute) is closed.
+    // Never allow a fourth card of the same rank to be fed into it.
+    if (baseRank === undefined || m.cards.length >= 4) return { ok: false };
+    const sameSuitAlready = m.cards.some(x => !x.asJoker && x.s === c.s);
+    if (!isMyJoker && sameSuitAlready) return { ok: false };
+    if (countRankOccupiedOnBoard(baseRank) >= 4) return { ok: false };
+    if (isMyJoker) return { ok: true };
+    return { ok: c.r === baseRank };
+  }
+
+  const normals = m.cards.filter(x => !x.asJoker);
+  if (!normals.length) return { ok: false };
+  const suit = m.suit || normals[0].s;
+  if (!isMyJoker && c.s !== suit) return { ok: false };
+
+  const formatted = formatMeldCards(m);
+  const minPos = formatted[0].pos;
+  const maxPos = formatted[formatted.length - 1].pos;
+  let candidateRank = null;
+  let setHighAce;
+
+  if (isMyJoker) {
+    const rightPos = maxPos + 1;
+    const leftPos = minPos - 1;
+    const rightRank = rightPos === 13 ? 0 : rightPos;
+    const rightOK = rightPos <= 13 && !isRealCardOnBoard(rightRank, suit) && !isCardSlotTakenOnBoard(rightPos, suit, m) && countRankOccupiedOnBoard(rightRank) < 4;
+    const leftOK = leftPos >= 0 && !isRealCardOnBoard(leftPos, suit) && !isCardSlotTakenOnBoard(leftPos, suit, m) && countRankOccupiedOnBoard(leftPos) < 4;
+    if (rightOK) candidateRank = rightRank;
+    else if (leftOK) candidateRank = leftPos;
+    else return { ok: false };
+    return { ok: true, setHighAce };
+  }
+
+  if (c.r === 0) {
+    if (minPos === 1) { candidateRank = 0; setHighAce = false; }
+    else if (maxPos === 12) { candidateRank = 0; setHighAce = true; }
+    else return { ok: false };
+  } else if (c.r === minPos - 1 || c.r === maxPos + 1 && maxPos < 12) {
+    candidateRank = c.r;
+  } else return { ok: false };
+
+  if (countRankOccupiedOnBoard(candidateRank) >= 4) return { ok: false };
+  return { ok: true, setHighAce };
+}
+
+let lastFedMeldIdx = -1;
+let lastFedTimer = null;
+
+function showFeedAnimation(feederIdx, meldIdx, card) {
+  const feederName = playerNames[feederIdx];
+  const ownerName = playerNames[melds[meldIdx].owner];
+  lastFedMeldIdx = meldIdx;
+  if (lastFedTimer) clearTimeout(lastFedTimer);
+  lastFedTimer = setTimeout(() => { lastFedMeldIdx = -1; }, 1600);
+
+  const oldToast = document.querySelector('.feed-toast');
+  if (oldToast) oldToast.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'feed-toast';
+  const cardHtml = `<span class="ft-card ${isRed(card) ? 'red' : ''}">${label(card)}</span>`;
+  toast.innerHTML = `<span>✨</span><span>${t('feedAnimText', feederName, ownerName, cardHtml)}</span>`;
+  const wrapper = $('game-wrapper') || document.body;
+  wrapper.appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2000);
+}
+
+function render() {
+  $('pot-banner').textContent = t('potText', potCoins);
+  if ($('lobby-user-coins')) $('lobby-user-coins').textContent = coins[0];
+
+  for (let p = 0; p < 4; p++) {
+    const seatEl = $('seat-' + p);
+    if (p === turn && !finished) seatEl.classList.add('active');
+    else seatEl.classList.remove('active');
+
+    $('coins-' + p).textContent = `🪙 ${coins[p]}`;
+    $('count-' + p).textContent = t('cardsCount', hands[p].length);
+    if (p === 1 || p === 2 || p === 3) {
+      const backs = $('bot-hand-' + p);
+      if (backs) {
+        backs.innerHTML = hands[p].map(() => '<i class="bot-card-back"></i>').join('');
+        backs.setAttribute('aria-label', `${playerNames[p]}-এর হাতে ${hands[p].length}টি তাস`);
+      }
+    }
+    $('turn-' + p).innerHTML = (p === turn && !finished) ? `<span style="color:#69f0ae">${t('playing')}</span>` : '';
+
+    const badge = $('down-badge-' + p);
+    const downedCount = getPlayerDownedCardCount(p);
+    const fedCount = fedCounts[p];
+
+    if (hasDowned[p]) {
+      badge.textContent = t('downDone', downedCount, fedCount);
+      badge.classList.add('done');
+    } else {
+      badge.textContent = t('downPending', fedCount);
+      badge.classList.remove('done');
+    }
+  }
+
+  const canDrawNow = (turn === 0 && !drawn && phase === 'draw' && !finished);
+  $('draw').textContent = deck.length ? '🂠 ' + deck.length : t('endDeck');
+  $('draw').style.opacity = canDrawNow ? '1' : '0.4';
+
+  const topD = discard.length ? discard[discard.length - 1] : null;
+  $('topdiscard').textContent = topD ? label(topD) : '—';
+  $('topdiscard').className = 'pile discard-pile' + (topD && isRed(topD) ? ' red' : '');
+  $('topdiscard').style.opacity = (canDrawNow && topD) ? '1' : '0.6';
+
+  updateJukiCardBadge();
+  const myJoker = commonJukiRank;
+  $('hand').innerHTML = hands[0].map((c, i) => {
+    const isJukiCard = (hasDowned[0] && jukiSeenBy[0] && commonJukiRank >= 0 && c.r === myJoker);
+    return `
+      <div class="card ${isRed(c) ? 'red' : ''} ${sel.includes(i) ? 'sel' : ''} ${isJukiCard ? 'is-juki' : ''}" data-i="${i}" draggable="true">
+        ${isJukiCard ? '<span class="juki-badge">JUKI</span>' : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span>${c.v}</span>
+          <span class="move-mini-btns">
+            <span class="move-arrow" data-move="left" data-i="${i}" title="বামে নিন">◀</span>
+            <span class="move-arrow" data-move="right" data-i="${i}" title="ডানে নিন">▶</span>
+          </span>
+        </div>
+        <span class="center">${c.s}</span>
+        <span style="text-align:right">${c.v}</span>
+      </div>
+    `;
+  }).join('');
+
+  function moveHandCard(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= hands[0].length || toIdx >= hands[0].length) return;
+    const [moved] = hands[0].splice(fromIdx, 1);
+    hands[0].splice(toIdx, 0, moved);
+    let newSel = [];
+    sel.forEach(oldIdx => {
+      let mapped = oldIdx;
+      if (oldIdx === fromIdx) mapped = toIdx;
+      else if (fromIdx < toIdx && oldIdx > fromIdx && oldIdx <= toIdx) mapped = oldIdx - 1;
+      else if (fromIdx > toIdx && oldIdx >= toIdx && oldIdx < fromIdx) mapped = oldIdx + 1;
+      newSel.push(mapped);
+    });
+    sel = newSel;
+    selMeld = -1;
+    playSound('select');
+    render();
+  }
+
+  document.querySelectorAll('.move-arrow').forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      if (finished) return;
+      const idx = +btn.dataset.i;
+      const dir = btn.dataset.move;
+      if (dir === 'left' && idx > 0) moveHandCard(idx, idx - 1);
+      if (dir === 'right' && idx < hands[0].length - 1) moveHandCard(idx, idx + 1);
+    };
+  });
+
+  let dragSrcIdx = null;
+  let touchDragIdx = null;
+
+  document.querySelectorAll('.card').forEach(el => {
+    el.onclick = () => {
+      if (turn !== 0 || finished) return;
+      playSound('select');
+      let i = +el.dataset.i;
+      sel = sel.includes(i) ? sel.filter(x => x !== i) : [...sel, i];
+      if (sel.length !== 1) selMeld = -1;
+      render();
+    };
+
+    el.ondragstart = (ev) => {
+      dragSrcIdx = +el.dataset.i;
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move';
+    };
+    el.ondragover = (ev) => {
+      ev.preventDefault();
+      el.classList.add('drag-over');
+    };
+    el.ondragleave = () => {
+      el.classList.remove('drag-over');
+    };
+    el.ondrop = (ev) => {
+      ev.preventDefault();
+      el.classList.remove('drag-over');
+      const targetIdx = +el.dataset.i;
+      if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {
+        moveHandCard(dragSrcIdx, targetIdx);
+      }
+      dragSrcIdx = null;
+    };
+
+    el.ontouchstart = () => {
+      touchDragIdx = +el.dataset.i;
+    };
+    el.ontouchmove = (ev) => {
+      if (touchDragIdx === null || !ev.touches.length) return;
+      const touch = ev.touches[0];
+      const targetEl = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.card');
+      document.querySelectorAll('.card.drag-over').forEach(cEl => cEl.classList.remove('drag-over'));
+      if (targetEl && +targetEl.dataset.i !== touchDragIdx) {
+        targetEl.classList.add('drag-over');
+      }
+    };
+    el.ontouchend = (ev) => {
+      document.querySelectorAll('.card.drag-over').forEach(cEl => cEl.classList.remove('drag-over'));
+      if (touchDragIdx === null || !ev.changedTouches.length) return;
+      const touch = ev.changedTouches[0];
+      const targetEl = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.card');
+      if (targetEl) {
+        const destIdx = +targetEl.dataset.i;
+        if (destIdx !== touchDragIdx) {
+          moveHandCard(touchDragIdx, destIdx);
+        }
+      }
+      touchDragIdx = null;
+    };
+  });
+
+  let activeJoker = (hasDowned[0] && jukiSeenBy[0]) ? commonJukiRank : -1;
+  let singleSelectedCard = (turn === 0 && !finished && phase !== 'end' && hasDowned[0] && sel.length === 1) ? hands[0][sel[0]] : null;
+  let singleIsJoker = singleSelectedCard ? (activeJoker >= 0 && singleSelectedCard.r === activeJoker) : false;
+
+  if (selMeld >= melds.length) selMeld = -1;
+
+  for (let p = 0; p < 4; p++) {
+    const container = $('melds-' + p);
+    const pMelds = melds.map((m, globalIdx) => ({ m, globalIdx })).filter(item => item.m.owner === p);
+
+    // Dynamic progressive shrinking for Sachin (p=1) and Sumon (p=3) when many cards are laid
+    if (p === 1 || p === 3) {
+      const seatBox = $('seat-' + p);
+      seatBox.classList.remove('side-scale-md', 'side-scale-sm', 'side-scale-xs');
+      const totalCardsLaid = pMelds.reduce((acc, item) => acc + item.m.cards.length, 0);
+      const meldGroupsCount = pMelds.length;
+      if (totalCardsLaid >= 12 || meldGroupsCount >= 4) {
+        seatBox.classList.add('side-scale-xs');
+      } else if (totalCardsLaid >= 8 || meldGroupsCount >= 3) {
+        seatBox.classList.add('side-scale-sm');
+      } else if (totalCardsLaid >= 5 || meldGroupsCount >= 2) {
+        seatBox.classList.add('side-scale-md');
+      }
+    }
+
+    if (pMelds.length === 0) {
+      container.innerHTML = `<small style="opacity:0.6">${p === 0 ? t('noMeldsUser', playerNames[0]) : t('noMeldsBot')}</small>`;
+    } else {
+      container.innerHTML = pMelds.map(({ m, globalIdx }) => {
+        let ordered = formatMeldCards(m);
+        let isValidTarget = singleSelectedCard ? canCardFeedMeld(singleSelectedCard, m, singleIsJoker).ok : false;
+        let isSelectedMeld = (selMeld === globalIdx);
+        return `
+          <div class="meld ${isSelectedMeld ? 'meld-sel' : ''} ${isValidTarget && !isSelectedMeld ? 'meld-target' : ''} ${lastFedMeldIdx === globalIdx ? 'meld-fed-flash' : ''}" data-m="${globalIdx}">
+            <span class="meld-label">${getKindDisplay(m.kind)}${isSelectedMeld ? ' ✓' : ''}</span>
+            ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.text}</span>`).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  document.querySelectorAll('.meld').forEach(el => {
+    el.onclick = () => {
+      if (turn !== 0 || finished || phase === 'end') return;
+
+      if (!hasDowned[0]) {
+        playSound('error');
+        return status(t('errDownFirstFeed'));
+      }
+      let mIdx = +el.dataset.m;
+      playSound('select');
+      selMeld = (selMeld === mIdx) ? -1 : mIdx;
+      render();
+      if (selMeld >= 0) {
+        let mOwner = playerNames[melds[mIdx].owner];
+        status(t('statusMeldPicked', mOwner, getKindDisplay(melds[mIdx].kind)));
+      }
+    };
+  });
+
+  const myTurn = (turn === 0 && !finished);
+  const alreadyDowned = getPlayerDownedCardCount(0);
+  if ($('showjoker')) $('showjoker').disabled = !hasDowned[0];
+  $('lay').disabled = !(myTurn && !ateDiscardThisTurn && !jukiViewedThisTurn && phase !== 'end' && sel.length >= 3 && (alreadyDowned + sel.length <= 8));
+  // Any card draw (deck or discard) blocks FEED for the rest of this turn.
+  $('feed').disabled = !(myTurn && !drawn && !ateDiscardThisTurn && phase !== 'end' && hasDowned[0] && sel.length === 1 && melds.length > 0);
+  
+  $('throw').disabled = !(myTurn && drawn && phase === 'play' && sel.length === 1);
+  $('finish').disabled = !(myTurn && !drawn && canManualFinish);
+}
+
+$('sort-rank').onclick = () => {
+  playSound('select');
+  hands[0].sort((a, b) => a.r - b.r || suits.indexOf(a.s) - suits.indexOf(b.s));
+  sel = [];
+  render();
+};
+$('sort-suit').onclick = () => {
+  playSound('select');
+  hands[0].sort((a, b) => suits.indexOf(a.s) - suits.indexOf(b.s) || a.r - b.r);
+  sel = [];
+  render();
+};
+
+function openExitConfirmModal() {
+  const modal = $('exit-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.style.display = 'grid';
+}
+
+function closeExitConfirmModal() {
+  const modal = $('exit-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.style.display = '';
+}
+
+function exitEntireGameToPhone() {
+  finished = true;
+  clearConfetti();
+  stopBgMusic();
+  closeExitConfirmModal();
+  $('win-modal').classList.add('hidden');
+  $('joker-modal').classList.add('hidden');
+
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+
+  try {
+    if (window.Android && typeof window.Android.closeApp === 'function') {
+      window.Android.closeApp();
+      return;
+    }
+    if (navigator.app && typeof navigator.app.exitApp === 'function') {
+      navigator.app.exitApp();
+      return;
+    }
+  } catch (e) {}
+
+  try { window.open('', '_self'); window.close(); } catch (e) {}
+
+  setTimeout(() => {
+    try {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.replace('about:blank');
+      }
+    } catch (e) {
+      window.location.href = 'about:blank';
+    }
+  }, 120);
+}
+
+$('exit-game-btn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  playSound('select');
+  openExitConfirmModal();
+});
+
+$('exit-no-btn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  playSound('select');
+  closeExitConfirmModal();
+});
+
+$('exit-yes-btn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  playSound('select');
+  exitEntireGameToPhone();
+});
+
+$('exit-modal').addEventListener('click', (e) => {
+  if (e.target === $('exit-modal')) {
+    playSound('select');
+    closeExitConfirmModal();
+  }
+});
+
+$('draw').onclick = () => {
+  if (turn !== 0 || finished) return;
+  if (phase === 'downed') {
+    playSound('error');
+    return status('DOWN দেওয়ার পর চাইলে বোর্ডে তাস খাওয়াও। JUKI দেখতে হলে সব কাজ শেষে “পালা শেষ” চাপো।');
+  }
+  if (drawn || phase !== 'draw') { playSound('error'); return status(t('errAlreadyDrawn')); }
+  if (!refillDeck()) { playSound('error'); return status(t('errNoCardsLeft')); }
+  hands[0].push(deck.pop());
+  drawn = true;
+  drewCardThisTurn = true;
+  ateDiscardThisTurn = false;
+  canManualFinish = false;
+  phase = 'play';
+  sel = [];
+  selMeld = -1;
+  playSound('card');
+  addLog(`<b>${playerNames[0]}</b> ${t('botDrewDeck')}।`);
+  status(t('statusDrewDeck'));
+  render();
+};
+
+$('topdiscard').onclick = () => {
+  if (turn !== 0 || finished) return;
+  if (phase === 'downed') { playSound('error'); return status(t('statusFed', false)); }
+  if (drawn || phase !== 'draw') { playSound('error'); return status(t('errAlreadyDrawn')); }
+  if (!discard.length) { playSound('error'); return status(t('errNoDiscard')); }
+  let taken = discard.pop();
+  hands[0].push(taken);
+  drawn = true;
+  drewCardThisTurn = true;
+  ateDiscardThisTurn = true; // Board/discard draw: no DOWN or feed until next turn.
+  canManualFinish = false;
+  phase = 'play';
+  sel = [];
+  selMeld = -1;
+  playSound('card');
+  announceDiscardTake(playerNames[0], taken, true);
+  addLog(`<b>${playerNames[0]}</b> ${t('botAteDiscard', label(taken))}।`);
+  status(t('statusAteDiscard', label(taken)));
+  render();
+};
+
+$('lay').onclick = async () => {
+  if (turn !== 0 || finished) return;
+  if (drewCardThisTurn) {
+    playSound('error');
+    return status('এই রাউন্ডে তাস তোলার পর DOWN দেওয়া যাবে না। হাতে থাকা তাস দিয়ে নিয়মমতো পালা শেষ করুন।');
+  }
+  if (jukiViewedThisTurn) {
+    playSound('error');
+    return status(t('errJukiViewedNoDown'));
+  }
+  if (phase === 'end') { playSound('error'); return status(t('errAfterThrow')); }
+  if (sel.length < 3) { playSound('error'); return status(t('errMin3')); }
+
+  let limitCheck = canPlayerDownCards(0, sel.length);
+  if (!limitCheck.ok) {
+    playSound('error');
+    return status(limitCheck.reason);
+  }
+
+  if (drawn && sel.length >= hands[0].length) { playSound('error'); return status('তাস তুলে এই পালায় DOWN করে সব তাস শেষ করা যাবে না; ১টি তাস ফেলার জন্য হাতে রাখতে হবে।'); }
+
+  let chosen = sel.map(i => hands[0][i]);
+  let activeJoker = (hasDowned[0] && jukiSeenBy[0]) ? commonJukiRank : -1;
+  const blockedByBoardJuki = chosen.find(c => !(activeJoker >= 0 && c.r === activeJoker) && isJukiSlotTakenOnBoard(c.r, c.s));
+  if (blockedByBoardJuki) {
+    playSound('error');
+    return status(`${label(blockedByBoardJuki)} তাসটি বোর্ডে JUKI দিয়ে ওই জায়গা নেওয়া আছে—এটি DOWN করা যাবে না।`);
+  }
+  let check = analyzeSet(chosen, activeJoker);
+  if (!check) {
+    playSound('error');
+    if (!hasDowned[0]) {
+      return status(t('errFirstDownNoJuki'));
+    }
+    return status(t('errInvalidSet'));
+  }
+
+  // First DOWN must be a sequence line; sets are allowed only after the first line is down.
+  if (!hasDowned[0] && check.kind !== 'লাইন') {
+    playSound('error');
+    return status('প্রথম DOWN-এ অবশ্যই একটি Line নামাতে হবে। Set দিয়ে প্রথম DOWN করা যাবে না।');
+  }
+
+  if (check.kind === 'টেও' && isSetRankAlreadyOnBoard(check.targetRank)) {
+    playSound('error');
+    return status(t('errDuplicateSetRank', ranks[check.targetRank]));
+  }
+  let chosenJukiPositions = null;
+  if (check.kind === 'লাইন' && activeJoker >= 0 && chosen.some(c => c.r === activeJoker)) {
+    chosenJukiPositions = await chooseHumanJukiPositions(chosen, check, activeJoker);
+    if (chosenJukiPositions === null) {
+      return status('JUKI-এর জায়গা বেছে নেওয়া বাতিল হয়েছে। আবার DOWN করতে পারো।');
+    }
+  }
+
+  const rankCapCheck = canLayMeldRespectingRankCap(chosen, check, activeJoker, chosenJukiPositions);
+  if (!rankCapCheck.ok) {
+    playSound('error');
+    return status(t('errRankCap4', ranks[rankCapCheck.blockedRank]));
+  }
+
+  let firstTimeDown = !hasDowned[0];
+  hasDowned[0] = true;
+  if (firstTimeDown) {
+    firstDownThisTurn = true;
+  }
+  if (!jukiEstablished) {
+    establishCommonJuki(0);
+  }
+
+  let laidCards = chosen.map(c => ({ ...c, asJoker: (activeJoker >= 0 && c.r === activeJoker) }));
+  hands[0] = hands[0].filter((_, i) => !sel.includes(i));
+  melds.push({
+    owner: 0,
+    cards: laidCards,
+    initialCount: laidCards.length,
+    kind: check.kind,
+    targetRank: check.targetRank,
+    suit: check.suit,
+    highAce: check.highAce,
+    jokerPositions: chosenJukiPositions || undefined
+  });
+  sel = [];
+  selMeld = -1;
+  phase = drawn ? 'play' : 'downed';
+  if (!drawn) canManualFinish = true;
+  addLog(`<b>${playerNames[0]}</b> ${t('botDowned', laidCards.length, getKindDisplay(check.kind))}: <b>${laidCards.map(c => label(c)).join(', ')}</b>।`);
+
+  if (hands[0].length === 0) {
+    triggerWinCelebration(0, t('winSubUser', playerNames[0]));
+    status(t('winTitleUser', playerNames[0]));
+    return;
+  }
+  playSound('down');
+  if (firstTimeDown) {
+    $('juki-hint').textContent = jukiSeenBy[0] ? t('jukiMyHint', ranks[commonJukiRank]) : t('jukiUnlockHint');
+  }
+  const totalDownedNow = getPlayerDownedCardCount(0);
+  render();
+  status(firstTimeDown ? t('statusFirstDown', totalDownedNow, drawn) : t('statusDownMore', totalDownedNow, drawn));
+};
+
+$('feed').onclick = async () => {
+  if (turn !== 0 || finished) return;
+  if (!hasDowned[0]) {
+    playSound('error');
+    return status(t('errDownFirstFeed'));
+  }
+  if (drawn || ateDiscardThisTurn) {
+    playSound('error');
+    return status('এই পালায় বান্ডিল বা বোর্ড থেকে তাস তোলার পর আর কোনো তাস খাওয়ানো যাবে না। পরের পালায় FEED করতে পারবে।');
+  }
+
+  if (phase === 'end') { playSound('error'); return status(t('errAfterThrow')); }
+  if (sel.length !== 1) { playSound('error'); return status(t('errSelect1Feed')); }
+
+  if (drawn && hands[0].length <= 1) { playSound('error'); return status('তাস তোলার এই পালায় শেষ তাসটি বোর্ডে খাওয়ানো যাবে না; ১টি তাস ফেলার জন্য রাখতে হবে।'); }
+
+  let c = hands[0][sel[0]];
+  let activeJoker = (hasDowned[0] && jukiSeenBy[0]) ? commonJukiRank : -1;
+  let isMyJoker = (activeJoker >= 0 && c.r === activeJoker);
+
+  let validTargets = [];
+  melds.forEach((m, idx) => {
+    let res = canCardFeedMeld(c, m, isMyJoker);
+    if (res.ok) validTargets.push({ idx, setHighAce: res.setHighAce });
+  });
+
+  if (validTargets.length === 0) {
+    playSound('error');
+    return status(t('errCannotFeed'));
+  }
+
+  let chosenTarget = null;
+  if (selMeld >= 0) {
+    chosenTarget = validTargets.find(tItem => tItem.idx === selMeld);
+    if (!chosenTarget) {
+      playSound('error');
+      return status(t('errWrongMeldSel'));
+    }
+  } else if (validTargets.length > 1) {
+    playSound('error');
+    return status(t('errMultiMeldSel'));
+  } else {
+    chosenTarget = validTargets[0];
+  }
+
+  let targetMeld = melds[chosenTarget.idx];
+  let chosenFeedJukiPos = null;
+  let priorJukiPositions = [];
+  if (isMyJoker && targetMeld.kind === 'লাইন') {
+    const endChoices = getJukiFeedEndChoices(targetMeld);
+    if (!endChoices.length) {
+      playSound('error');
+      return status('এই লাইনে JUKI বসানোর মতো কোনো জায়গা নেই।');
+    }
+    if (endChoices.length > 1) {
+      const normalCards = targetMeld.cards.filter(x => !x.asJoker);
+      const suit = targetMeld.suit || normalCards[0].s;
+      const left = endChoices.find(x => x.side === 'left');
+      const right = endChoices.find(x => x.side === 'right');
+      const choices = endChoices.map(x => ({label: `${rankLabel(x.pos)}${suit} (${x.side === 'left' ? 'বাম দিকে' : 'ডান দিকে'})`}));
+      const optionIndex = await showLandscapeChoice('JUKI কোন দিকে বসাবে?', choices);
+      if (optionIndex === null) return status('JUKI বসানো বাতিল হয়েছে। আবার FEED করতে পারো।');
+      chosenFeedJukiPos = endChoices[optionIndex].pos;
+    } else {
+      chosenFeedJukiPos = endChoices[0].pos;
+    }
+    priorJukiPositions = formatMeldCards(targetMeld).filter(slot => slot.isJuki).map(slot => slot.pos);
+  }
+  if (chosenTarget.setHighAce !== undefined) {
+    targetMeld.highAce = chosenTarget.setHighAce;
+  }
+  targetMeld.cards.push({ ...c, asJoker: isMyJoker });
+  if (isMyJoker && targetMeld.kind === 'লাইন') {
+    targetMeld.jokerPositions = [...priorJukiPositions, chosenFeedJukiPos].sort((a, b) => a - b);
+  }
+  fedCounts[0]++;
+  showFeedAnimation(0, chosenTarget.idx, c);
+  addLog(`<b>${playerNames[0]}</b> (${playerNames[targetMeld.owner]}) → ${t('botFed', label(c))}।`);
+
+  hands[0].splice(sel[0], 1);
+  sel = [];
+  selMeld = -1;
+  phase = drawn ? 'play' : 'downed';
+  if (!drawn) canManualFinish = true;
+
+  if (hands[0].length === 0) {
+    triggerWinCelebration(0, t('winSubUser', playerNames[0]));
+    status(t('winTitleUser', playerNames[0]));
+    return;
+  }
+  playSound('down');
+  render();
+  status(t('statusFed', drawn));
+};
+
+$('throw').onclick = () => {
+  if (turn !== 0 || finished) return;
+  if (!drawn || phase !== 'play' || sel.length !== 1) {
+    playSound('error');
+    return status(t('errThrowFirst'));
+  }
+  let c = hands[0].splice(sel[0], 1)[0];
+  discard.push(c);
+  sel = [];
+  selMeld = -1;
+  drawn = false;
+  canManualFinish = false;
+  phase = 'end';
+  addLog(`<b>${playerNames[0]}</b> ${t('botThrew', label(c))}।`);
+
+  if (hands[0].length === 0) {
+    triggerWinCelebration(0, t('winSubUser', playerNames[0]));
+    status(t('winTitleUser', playerNames[0]));
+    return;
+  }
+  playSound('card');
+  render();
+  status(t('statusThrew'));
+  advanceTurn();
+};
+
+let pendingAdvanceAfterJuki = false;
+
+$('finish').onclick = () => {
+  if (turn !== 0 || finished) return;
+  if (drawn || !canManualFinish) {
+    playSound('error');
+    return status(t('errFinishNeedThrow'));
+  }
+  playSound('select');
+  if (hasDowned[0] && !jukiSeenBy[0]) {
+    firstDownThisTurn = false;
+    canManualFinish = false;
+    revealJoker();
+    const jName = ranks[commonJukiRank];
+    status(currentLang === 'bn'
+      ? `চাপা তাস ${label(jukiDrawnCard)} উঠেছে → বোর্ডের ডানদিকে JUKI (${jName}) দেখানো হলো!`
+      : (currentLang === 'hi'
+        ? `चपा पत्ता ${label(jukiDrawnCard)} निकला → बोर्ड के दाईं ओर JUKI (${jName}) दिखा दिया गया!`
+        : `Drawn card is ${label(jukiDrawnCard)} → JUKI (${jName}) is now shown on the right side of the board!`));
+    setTimeout(advanceTurn, 1600);
+    return;
+  }
+  advanceTurn();
+};
+
+function advanceTurn() {
+  if (finished) return;
+  turn = (turn + 1) % 4;
+  drawn = false;
+  drewCardThisTurn = false;
+  ateDiscardThisTurn = false;
+  canManualFinish = false;
+  firstDownThisTurn = false;
+  jukiViewedThisTurn = false;
+  phase = 'draw';
+  sel = [];
+  selMeld = -1;
+  render();
+  if (turn === 0) {
+    status(hasDowned[0] ? t('statusYourTurnDowned', playerNames[0]) : t('statusYourTurnInit', playerNames[0]));
+  } else {
+    setTimeout(botTurn, 2000);
+  }
+}
+
+function findBestBotMeld(bHand, activeBotJoker, playerIdx) {
+  const alreadyDowned = getPlayerDownedCardCount(playerIdx);
+  const maxAllowed = 8 - alreadyDowned;
+  if (maxAllowed < 3) return null;
+
+  if (maxAllowed >= 4 && bHand.length >= 4) {
+    for (let a = 0; a < bHand.length; a++) {
+      for (let b = a + 1; b < bHand.length; b++) {
+        for (let c = b + 1; c < bHand.length; c++) {
+          for (let d = c + 1; d < bHand.length; d++) {
+            let ix = [a, b, c, d];
+            let cards = ix.map(i => bHand[i]);
+            if (cards.some(card => !(activeBotJoker >= 0 && card.r === activeBotJoker) && isJukiSlotTakenOnBoard(card.r, card.s))) continue;
+            let res = analyzeSet(cards, activeBotJoker);
+            if (res && !(res.kind === 'টেও' && isSetRankAlreadyOnBoard(res.targetRank)) && canLayMeldRespectingRankCap(cards, res, activeBotJoker).ok) return { ix, info: res };
+          }
+        }
+      }
+    }
+  }
+
+  if (maxAllowed >= 3 && bHand.length >= 3) {
+    for (let a = 0; a < bHand.length; a++) {
+      for (let b = a + 1; b < bHand.length; b++) {
+        for (let c = b + 1; c < bHand.length; c++) {
+          let ix = [a, b, c];
+          let cards = ix.map(i => bHand[i]);
+          let res = analyzeSet(cards, activeBotJoker);
+          if (res && !(res.kind === 'টেও' && isSetRankAlreadyOnBoard(res.targetRank)) && canLayMeldRespectingRankCap(cards, res, activeBotJoker).ok) {
+            return { ix, info: res };
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function botTurn() {
+  if (finished) return;
+  let botName = playerNames[turn];
+  status(t('botThinking', botName));
+
+  let bHand = hands[turn];
+  let activeBotJoker = (hasDowned[turn] && jukiSeenBy[turn]) ? commonJukiRank : -1;
+  let actionSummary = [];
+
+  let preDrawBest = findBestBotMeld(bHand, activeBotJoker, turn);
+  if (preDrawBest && (hasDowned[turn] || preDrawBest.info.kind === 'লাইন')) {
+    let cards = preDrawBest.ix.map(i => ({ ...bHand[i], asJoker: (activeBotJoker >= 0 && bHand[i].r === activeBotJoker) }));
+    hands[turn] = bHand.filter((_, i) => !preDrawBest.ix.includes(i));
+    bHand = hands[turn];
+    melds.push({
+      owner: turn,
+      cards,
+      initialCount: cards.length,
+      kind: preDrawBest.info.kind,
+      targetRank: preDrawBest.info.targetRank,
+      suit: preDrawBest.info.suit,
+      highAce: preDrawBest.info.highAce
+    });
+    hasDowned[turn] = true;
+    if (!jukiEstablished) { establishCommonJuki(turn); } else { jukiSeenBy[turn] = true; }
+    activeBotJoker = commonJukiRank;
+    actionSummary.push(`${t('botDowned', cards.length, getKindDisplay(preDrawBest.info.kind))}: ${cards.map(c => label(c)).join(', ')}`);
+    playSound('down');
+
+    let preFedLabels = [];
+    for (let i = bHand.length - 1; i >= 0; i--) {
+      let c = bHand[i];
+      if (c.r === activeBotJoker && bHand.length > 1) continue;
+      let mi = melds.findIndex(m => canCardFeedMeld(c, m, c.r === activeBotJoker).ok);
+      if (mi >= 0) {
+        let res = canCardFeedMeld(c, melds[mi], c.r === activeBotJoker);
+        if (res.setHighAce !== undefined) melds[mi].highAce = res.setHighAce;
+        melds[mi].cards.push({ ...c, asJoker: c.r === activeBotJoker });
+        fedCounts[turn]++;
+        showFeedAnimation(turn, mi, c);
+        bHand.splice(i, 1);
+        preFedLabels.push(label(c));
+        actionSummary.push(t('botFed', label(c)));
+        playSound('down');
+      }
+    }
+
+    addLog(`<b>${botName}:</b> ${actionSummary.join(' → ')}।`);
+    status(t('botStatusNoDraw', botName, getKindDisplay(preDrawBest.info.kind)));
+
+    if (bHand.length === 0) {
+      let fedTxt = preFedLabels.length ? ` (${preFedLabels.join(', ')})` : '';
+      let winHow = t('winStepPreDown', cards.length, getKindDisplay(preDrawBest.info.kind), fedTxt);
+      triggerWinCelebration(turn, winHow);
+      status(t('winTitleBot', botName));
+      return;
+    }
+
+    render();
+    setTimeout(advanceTurn, 2000);
+    return;
+  }
+
+  if (hasDowned[turn] && melds.length > 0 && bHand.length > 0) {
+    let directFedLabels = [];
+    for (let i = bHand.length - 1; i >= 0; i--) {
+      let c = bHand[i];
+      if (c.r === activeBotJoker && bHand.length > 1) continue;
+      let mi = melds.findIndex(m => canCardFeedMeld(c, m, c.r === activeBotJoker).ok);
+      if (mi >= 0) {
+        let res = canCardFeedMeld(c, melds[mi], c.r === activeBotJoker);
+        if (res.setHighAce !== undefined) melds[mi].highAce = res.setHighAce;
+        melds[mi].cards.push({ ...c, asJoker: c.r === activeBotJoker });
+        fedCounts[turn]++;
+        showFeedAnimation(turn, mi, c);
+        bHand.splice(i, 1);
+        directFedLabels.push(label(c));
+        actionSummary.push(t('botFed', label(c)));
+        playSound('down');
+      }
+    }
+    if (directFedLabels.length > 0) {
+      addLog(`<b>${botName}:</b> ${actionSummary.join(' → ')}।`);
+      status(t('botStatusNoDraw', botName, directFedLabels.join(', ')));
+      if (bHand.length === 0) {
+        let winHow = t('winStepFeedOnly', directFedLabels.join(', '), '');
+        triggerWinCelebration(turn, winHow);
+        status(t('winTitleBot', botName));
+        return;
+      }
+      render();
+      setTimeout(advanceTurn, 2000);
+      return;
+    }
+  }
+
+  if (!refillDeck()) {
+    finished = true;
+    if (potCoins > 0) {
+      const refund = Math.floor(potCoins / 4);
+      for (let p = 0; p < 4; p++) coins[p] += refund;
+      potCoins = 0;
+      saveCoins();
+    }
+    render();
+    status(t('deckExhausted'));
+    return;
+  }
+
+  let tookDiscard = false;
+  let takenDiscardCard = null;
+  if (discard.length > 0) {
+    let topCard = discard[discard.length - 1];
+    let testHand = [...bHand, topCard];
+    const alreadyDowned = getPlayerDownedCardCount(turn);
+
+    if (alreadyDowned + 3 <= 8) {
+      for (let a = 0; a < testHand.length && !tookDiscard; a++) {
+        for (let b = a + 1; b < testHand.length && !tookDiscard; b++) {
+          for (let c = b + 1; c < testHand.length && !tookDiscard; c++) {
+            let comb = [testHand[a], testHand[b], testHand[c]];
+            let eatRes = comb.includes(topCard) && !comb.some(card => !(activeBotJoker >= 0 && card.r === activeBotJoker) && isJukiSlotTakenOnBoard(card.r, card.s)) ? analyzeSet(comb, activeBotJoker) : null;
+            if (eatRes && !(eatRes.kind === 'টেও' && isSetRankAlreadyOnBoard(eatRes.targetRank)) && canLayMeldRespectingRankCap(comb, eatRes, activeBotJoker).ok) {
+              takenDiscardCard = discard.pop();
+              bHand.push(takenDiscardCard);
+              tookDiscard = true;
+              actionSummary.push(t('botAteDiscard', label(takenDiscardCard)));
+            }
+          }
+        }
+      }
+    }
+
+    if (!tookDiscard && hasDowned[turn]) {
+      let canFeedTop = melds.some(m => canCardFeedMeld(topCard, m, activeBotJoker >= 0 && topCard.r === activeBotJoker).ok);
+      if (canFeedTop) {
+        takenDiscardCard = discard.pop();
+        bHand.push(takenDiscardCard);
+        tookDiscard = true;
+        actionSummary.push(t('botAteDiscard', label(takenDiscardCard)));
+      }
+    }
+  }
+
+  if (!tookDiscard) {
+    bHand.push(deck.pop());
+    actionSummary.push(t('botDrewDeck'));
+    playSound('card');
+  } else {
+    playSound('card');
+    announceDiscardTake(botName, takenDiscardCard, false);
+  }
+  drewCardThisTurn = true;
+  // Same rule for every seat: taking the top card from the board/discard
+  // pile locks DOWN and feeding for the rest of this turn. Only discard is allowed.
+  ateDiscardThisTurn = tookDiscard;
+
+  let downedThisTurnInfo = null;
+  let fedThisTurnLabels = [];
+
+  // Drawing from either pile blocks feeding for every player for the rest of this turn.
+  // Bots may feed only before drawing; after drawing they must discard without feeding.
+  if (!drewCardThisTurn && !ateDiscardThisTurn && hasDowned[turn] && melds.length > 0 && bHand.length > 1) {
+    for (let i = bHand.length - 1; i >= 0 && bHand.length > 1; i--) {
+      let c = bHand[i];
+      if (c.r === activeBotJoker && bHand.length > 2) continue;
+      let mi = melds.findIndex(m => canCardFeedMeld(c, m, c.r === activeBotJoker).ok);
+      if (mi >= 0) {
+        let res = canCardFeedMeld(c, melds[mi], c.r === activeBotJoker);
+        if (res.setHighAce !== undefined) melds[mi].highAce = res.setHighAce;
+        melds[mi].cards.push({ ...c, asJoker: c.r === activeBotJoker });
+        fedCounts[turn]++;
+        showFeedAnimation(turn, mi, c);
+        bHand.splice(i, 1);
+        fedThisTurnLabels.push(label(c));
+        actionSummary.push(t('botFed', label(c)));
+        playSound('down');
+      }
+    }
+  }
+
+  if (bHand.length === 0) {
+    addLog(`<b>${botName}:</b> ${actionSummary.join(' → ')}!`);
+    let fedTxt = fedThisTurnLabels.length ? ` (${fedThisTurnLabels.join(', ')})` : '';
+    let winHow = downedThisTurnInfo
+      ? t('winStepDrawDown', downedThisTurnInfo.count, downedThisTurnInfo.kind, fedTxt, '')
+      : t('winStepFeedOnly', fedThisTurnLabels.join(', '), '');
+    triggerWinCelebration(turn, winHow);
+    status(t('winTitleBot', botName));
+    return;
+  }
+
+  let protectedIndices = new Set();
+  const alreadyDowned = getPlayerDownedCardCount(turn);
+  if (alreadyDowned + 3 <= 8) {
+    for (let a = 0; a < bHand.length; a++) {
+      for (let b = a + 1; b < bHand.length; b++) {
+        if (bHand[a].r === bHand[b].r || (bHand[a].s === bHand[b].s && Math.abs(bHand[a].r - bHand[b].r) <= 2)) {
+          protectedIndices.add(a); protectedIndices.add(b);
+        }
+        for (let c = b + 1; c < bHand.length; c++) {
+          let pRes = analyzeSet([bHand[a], bHand[b], bHand[c]], activeBotJoker);
+          if (pRes && !(pRes.kind === 'টেও' && isSetRankAlreadyOnBoard(pRes.targetRank)) && canLayMeldRespectingRankCap([bHand[a], bHand[b], bHand[c]], pRes, activeBotJoker).ok) {
+            protectedIndices.add(a); protectedIndices.add(b); protectedIndices.add(c);
+          }
+        }
+      }
+    }
+  }
+  let candidates = bHand
+    .map((c, idx) => ({ c, idx }))
+    .filter(x => !(jukiSeenBy[turn] && x.c.r === commonJukiRank) && !protectedIndices.has(x.idx));
+  if (candidates.length === 0) {
+    candidates = bHand.map((c, idx) => ({ c, idx })).filter(x => !(jukiSeenBy[turn] && x.c.r === commonJukiRank));
+  }
+  let safeCandidates = candidates.filter(x => !melds.some(m => canCardFeedMeld(x.c, m, false).ok));
+  let finalPool = safeCandidates.length > 0 ? safeCandidates : candidates;
+  let dropIdx = finalPool.length > 0
+    ? finalPool[Math.floor(Math.random() * finalPool.length)].idx
+    : Math.floor(Math.random() * bHand.length);
+
+  let thrownCard = bHand.splice(dropIdx, 1)[0];
+  discard.push(thrownCard);
+  actionSummary.push(t('botThrew', label(thrownCard)));
+  playSound('card');
+
+  status(t('botStatusThrew', botName, tookDiscard, tookDiscard ? label(takenDiscardCard) : '', label(thrownCard)));
+  addLog(`<b>${botName}:</b> ${actionSummary.join(' → ')}।`);
+
+  if (bHand.length === 0) {
+    let winHow = '';
+    if (downedThisTurnInfo) {
+      let fedTxt = fedThisTurnLabels.length ? ` (${fedThisTurnLabels.join(', ')})` : '';
+      winHow = t('winStepDrawDown', downedThisTurnInfo.count, downedThisTurnInfo.kind, fedTxt, label(thrownCard));
+    } else if (fedThisTurnLabels.length > 0) {
+      winHow = t('winStepFeedOnly', fedThisTurnLabels.join(', '), label(thrownCard));
+    } else {
+      winHow = t('winStepThrowLast', label(thrownCard));
+    }
+    triggerWinCelebration(turn, winHow);
+    status(t('winTitleBot', botName));
+    return;
+  }
+
+  render();
+  setTimeout(advanceTurn, 2000);
+}
+
+$('restart').onclick = start;
+let lastTournamentWinnerIndex = -1;
+$('win-restart').onclick = () => { if (tournamentActive) { const w = lastTournamentWinnerIndex; if (advanceTournamentAfterWin(w) && tournamentActive) beginTournamentStage(); } else if (matchActive) startNextMatchRound(); else start(); };
+
+$('win-stop').onclick = () => {
+  playSound('select');
+  clearConfetti();
+  stopBgMusic();
+  $('win-modal').classList.add('hidden');
+  status(t('statusStopped'));
+};
+
+/* ================= INITIAL BOOT SEQUENCE ================= */
+syncPlayerNamesAndAvatars();
+updateMatchScore();
+applyLanguageUI();
+
+// Splash Screen -> Lobby -> Daily Bonus (once per day)
+setTimeout(() => {
+  $('splash-screen').classList.add('hidden');
+  setTimeout(() => {
+    openDailyBonusModal(true);
+  }, 450);
+}, 2200);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('JUKI offline setup:', err));
+  });
+}
+</script>
+</body></html>
