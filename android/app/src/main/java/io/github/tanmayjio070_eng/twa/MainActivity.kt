@@ -38,17 +38,6 @@ class MainActivity : Activity() {
             setBackgroundColor(android.graphics.Color.BLACK)
         }
 
-        webView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = false
-            webViewClient = WebViewClient()
-            addJavascriptInterface(AdBridge(), "JukiAds")
-        }
-        root.addView(webView, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-
         banner = AdView(this).apply {
             adUnitId = bannerUnitId
             setAdSize(AdSize.BANNER)
@@ -64,6 +53,17 @@ class MainActivity : Activity() {
         }
         root.addView(banner, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, AdSize.BANNER.getHeightInPixels(this)
+        ))
+
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = WebViewClient()
+            addJavascriptInterface(AdBridge(), "JukiAds")
+        }
+        root.addView(webView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
         setContentView(root)
