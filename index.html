@@ -5087,7 +5087,7 @@ function botTurn() {
 
 $('restart').onclick = start;
 let lastTournamentWinnerIndex = -1;
-$('win-restart').onclick = () => { if (tournamentActive) { const w = lastTournamentWinnerIndex; if (advanceTournamentAfterWin(w) && tournamentActive) beginTournamentStage(); } else if (matchActive) startNextMatchRound(); else start(); };
+$('win-restart').onclick = () => { try { if (window.JukiAds && typeof window.JukiAds.showInterstitial === 'function') window.JukiAds.showInterstitial(); } catch (e) {} if (tournamentActive) { const w = lastTournamentWinnerIndex; if (advanceTournamentAfterWin(w) && tournamentActive) beginTournamentStage(); } else if (matchActive) startNextMatchRound(); else start(); };
 
 $('win-stop').onclick = () => {
   playSound('select');
