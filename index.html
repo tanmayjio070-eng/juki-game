@@ -3401,7 +3401,7 @@ function triggerWinCelebration(winnerIndex, winHowText = '') {
       let ordered = formatMeldCards(m);
       return `<div class="win-meld-box">
         <div style="opacity:0.85;margin-bottom:2px">${getKindDisplay(m.kind)}</div>
-        ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.text}</span>`).join('')}
+        ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.isJuki ? 'JUKI' : c.text}</span>`).join('')}
       </div>`;
     }).join('');
 
@@ -4358,7 +4358,7 @@ function render() {
         return `
           <div class="meld ${isSelectedMeld ? 'meld-sel' : ''} ${isValidTarget && !isSelectedMeld ? 'meld-target' : ''} ${lastFedMeldIdx === globalIdx ? 'meld-fed-flash' : ''}" data-m="${globalIdx}">
             <span class="meld-label">${getKindDisplay(m.kind)}${isSelectedMeld ? ' ✓' : ''}</span>
-            ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.text}</span>`).join('')}
+            ${ordered.map(c => `<span class="mini ${c.red ? 'red' : ''} ${c.isJuki ? 'is-juki' : ''}">${c.isJuki ? 'JUKI' : c.text}</span>`).join('')}
           </div>
         `;
       }).join('');
