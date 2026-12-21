@@ -22,9 +22,9 @@ class MainActivity : Activity() {
     private lateinit var banner: AdView
     private var interstitial: InterstitialAd? = null
 
-    // Google official test ad units: verify placement and SDK before enabling live ads.
-    private val bannerUnitId = "ca-app-pub-3940256099942544/9214589741"
-    private val interstitialUnitId = "ca-app-pub-3940256099942544/1033173712"
+    // JUKI Game production AdMob ad units.
+    private val bannerUnitId = "ca-app-pub-2059547898302816/4613869016"
+    private val interstitialUnitId = "ca-app-pub-2059547898302816/7888412385"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +44,7 @@ class MainActivity : Activity() {
             setBackgroundColor(android.graphics.Color.WHITE)
             adListener = object : AdListener() {
                 override fun onAdLoaded() {
-                    Log.d("JUKI_ADS", "Test banner loaded")
+                    Log.d("JUKI_ADS", "Live banner loaded")
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     Log.e("JUKI_ADS", "Banner failed: ${error.code} ${error.message}")
@@ -77,7 +77,7 @@ class MainActivity : Activity() {
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitial = ad
-                    Log.d("JUKI_ADS", "Test interstitial loaded")
+                    Log.d("JUKI_ADS", "Live interstitial loaded")
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     interstitial = null
