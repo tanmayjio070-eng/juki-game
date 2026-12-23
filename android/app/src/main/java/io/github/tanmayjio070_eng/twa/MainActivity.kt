@@ -22,8 +22,9 @@ class MainActivity : Activity() {
     private lateinit var banner: AdView
     private var interstitial: InterstitialAd? = null
 
-    // JUKI Game production AdMob ad units.
-    private val bannerUnitId = "ca-app-pub-2059547898302816/4613869016"
+    // JUKI Game banner ad unit created under the new AdMob app entry.
+    private val bannerUnitId = "ca-app-pub-2059547898302816/4045881041"
+    // Existing interstitial unit retained until a new one is created for this app entry.
     private val interstitialUnitId = "ca-app-pub-2059547898302816/7888412385"
 
     @SuppressLint("SetJavaScriptEnabled")
